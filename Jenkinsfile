@@ -7,7 +7,7 @@
 // the Nexus npm-hosted repository. Nexus is configured ALLOW_ONCE, so a version
 // that has been published can never be overwritten.
 //
-// Infrastructure (Jenkins, Nexus, credentials) is defined in week5/friday/ci-infra.
+// Infrastructure (Jenkins, Nexus, credentials) is defined in ci/.
 
 pipeline {
     agent {
@@ -33,7 +33,7 @@ pipeline {
     }
 
     environment {
-        APP_DIR              = 'kijanikiosk-payments'
+        APP_DIR              = 'services/kk-payments'
         PACKAGE_NAME         = 'kijanikiosk-payments'
         NEXUS_URL            = 'http://nexus:8081'
         NEXUS_BROWSE_URL     = 'http://localhost:8081'

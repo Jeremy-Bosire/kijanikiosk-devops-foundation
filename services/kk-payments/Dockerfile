@@ -3,11 +3,11 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
-COPY kijanikiosk-payments/package*.json ./
+COPY package*.json ./
 RUN npm ci
 
-COPY kijanikiosk-payments/src ./src
-COPY kijanikiosk-payments/scripts ./scripts
+COPY src ./src
+COPY scripts ./scripts
 
 RUN npm run build
 

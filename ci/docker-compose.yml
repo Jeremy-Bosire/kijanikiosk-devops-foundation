@@ -62,6 +62,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./jenkins/casc.yaml:/casc/casc.yaml:ro
       # The repository itself is the SCM source (file:///repo), read-only.
-      - ../../..:/repo:ro
+      - ..:/repo:ro
     depends_on: [nexus]
     restart: unless-stopped

@@ -39,7 +39,7 @@ result "Groovy string interpolation warnings for secrets" "$(grep -c 'insecure' 
 echo "[4] .npmrc: never committed, never left behind"
 result ".npmrc in any commit" "$(git log --all --name-only --format= | grep -c '\.npmrc$' || true)"
 result ".npmrc in Jenkins workspace or JENKINS_HOME" "$(docker exec kk-jenkins find /var/jenkins_home -name .npmrc 2>/dev/null | wc -l)"
-echo "  INFO  .npmrc gitignored: $(git check-ignore -q kijanikiosk-payments/.npmrc && echo yes || echo no)"
+echo "  INFO  .npmrc gitignored: $(git check-ignore -q services/kk-payments/.npmrc && echo yes || echo no)"
 
 echo "[5] Working tree and infrastructure-as-code: no secret values in any tracked file"
 tracked="$(git ls-files -z | xargs -0 cat 2>/dev/null | tr -d '\0')"

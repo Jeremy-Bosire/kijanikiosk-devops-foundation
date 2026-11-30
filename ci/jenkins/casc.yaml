@@ -1,7 +1,7 @@
 # Jenkins configuration as code. ${...} values are resolved from Docker secrets
 # mounted at /run/secrets/<name>; nothing secret is stored in this file.
 jenkins:
-  systemMessage: "KijaniKiosk CI: configured as code (week5/friday/ci-infra)"
+  systemMessage: "KijaniKiosk CI: configured as code (ci/)"
   numExecutors: 2
   mode: NORMAL
   securityRealm:
