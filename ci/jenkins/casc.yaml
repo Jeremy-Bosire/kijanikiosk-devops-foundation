@@ -53,7 +53,9 @@ jobs:
             scm {
               git {
                 remote { url('${PIPELINE_REPO_URL}') }
-                branch('*/${PIPELINE_BRANCH}')
+                // A full ref, not '*/<branch>': the wildcard form made SCM polling match
+                // other branches whose names share a path segment and start extra builds.
+                branch('refs/heads/${PIPELINE_BRANCH}')
               }
             }
             scriptPath('Jenkinsfile')
