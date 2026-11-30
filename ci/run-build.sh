@@ -1,30 +1,56 @@
 #!/usr/bin/env bash
-# Triggers the kijanikiosk-payments job, waits for it, and saves the console log.
-#   ./run-build.sh [log-file]
+# Starts a run of the kijanikiosk-payments pipeline and follows it until it
+# finishes or stops at the production approval gate.
+#
+#   ci/run-build.sh [log-file]
+#   SIMULATE_FAULT=unready-config ci/run-build.sh
+#
+# It never approves anything: the gate is answered by a person in the Jenkins UI.
 set -euo pipefail
 
 JENKINS="${JENKINS:-http://localhost:8080}"
 JOB="kijanikiosk-payments"
-pw_file="${HOME}/.kijanikiosk-ci/jenkins_admin_password"
+FAULT="${SIMULATE_FAULT:-none}"
 jar="$(mktemp)"; trap 'rm -f "$jar"' EXIT
-auth=(-u "admin:$(cat "$pw_file")" -b "$jar" -c "$jar")
+auth=(-u "admin:$(cat "${HOME}/.kijanikiosk-ci/jenkins_admin_password")" -b "$jar" -c "$jar")
+api() { curl -fsS "${auth[@]}" "$@"; }
 
-crumb="$(curl -fsS "${auth[@]}" "$JENKINS/crumbIssuer/api/json" \
-  | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["crumbRequestField"]+":"+d["crumb"])')"
+crumb="$(api "$JENKINS/crumbIssuer/api/json" | jq -r '.crumbRequestField + ":" + .crumb')"
 
-next="$(curl -fsS "${auth[@]}" "$JENKINS/job/$JOB/api/json?tree=nextBuildNumber" \
-  | python3 -c 'import json,sys; print(json.load(sys.stdin)["nextBuildNumber"])')"
-curl -fsS "${auth[@]}" -H "$crumb" -X POST "$JENKINS/job/$JOB/build" -o /dev/null
-echo "Triggered $JOB #$next"
+# Runs are serialised. If one is already waiting at the gate, a new run would
+# sit in the queue behind it for up to 30 minutes, so say so instead of waiting.
+last="$(api "$JENKINS/job/$JOB/api/json?tree=lastBuild%5Bnumber,building%5D")"
+if [[ "$(jq -r '.lastBuild.building // false' <<<"$last")" == "true" ]]; then
+  running="$(jq -r .lastBuild.number <<<"$last")"
+  if api "$JENKINS/job/$JOB/$running/wfapi/pendingInputActions" | jq -e 'length > 0' >/dev/null; then
+    echo "#$running is waiting for production approval: $JENKINS/job/$JOB/$running/input"
+    echo "Approve or abort it there first. Nothing was queued."
+    exit 1
+  fi
+fi
 
-until result="$(curl -fsS "${auth[@]}" "$JENKINS/job/$JOB/$next/api/json?tree=building,result,duration" 2>/dev/null \
-  | python3 -c 'import json,sys; d=json.load(sys.stdin); print("" if d["building"] else "%s %ds" % (d["result"], d["duration"] // 1000))' 2>/dev/null)" \
-  && [[ -n "$result" ]]; do
+next="$(api "$JENKINS/job/$JOB/api/json?tree=nextBuildNumber" | jq -r .nextBuildNumber)"
+api -H "$crumb" -X POST "$JENKINS/job/$JOB/buildWithParameters?SIMULATE_FAULT=$FAULT" -o /dev/null
+echo "Queued $JOB #$next (SIMULATE_FAULT=$FAULT)"
+
+until api "$JENKINS/job/$JOB/$next/api/json?tree=number" >/dev/null 2>&1; do sleep 3; done
+
+state=""
+while :; do
+  info="$(api "$JENKINS/job/$JOB/$next/api/json?tree=building,result,duration")"
+  if [[ "$(jq -r .building <<<"$info")" != "true" ]]; then
+    state="finished: $(jq -r .result <<<"$info") after $(( $(jq -r .duration <<<"$info") / 1000 ))s"
+    break
+  fi
+  if api "$JENKINS/job/$JOB/$next/wfapi/pendingInputActions" | jq -e 'length > 0' >/dev/null; then
+    state="waiting for production approval at $JENKINS/job/$JOB/$next/input"
+    break
+  fi
   sleep 5
 done
-echo "#$next finished: $result"
+echo "#$next $state"
 
 if [[ -n "${1:-}" ]]; then
-  curl -fsS "${auth[@]}" "$JENKINS/job/$JOB/$next/consoleText" -o "$1"
+  api "$JENKINS/job/$JOB/$next/consoleText" -o "$1"
   echo "Console log saved to $1"
 fi
