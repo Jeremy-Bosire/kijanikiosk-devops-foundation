@@ -68,6 +68,9 @@ failing-smoke-test: the release deploys, the smoke test fails, and staging is re
                             if (!env.GIT_COMMIT) {
                                 error('Git checkout did not provide GIT_COMMIT')
                             }
+                            // GIT_COMMIT only exists inside a node block. Keep a copy for the
+                            // approval stage and the final post section, which run without one.
+                            env.RELEASE_COMMIT = env.GIT_COMMIT
                             env.GIT_SHORT_SHA = env.GIT_COMMIT.take(7)
                             env.BASE_VERSION = sh(
                                 script: "sed -n 's/^  \"version\": \"\\(.*\\)\",\$/\\1/p' ${env.APP_DIR}/package.json | head -n1",
@@ -299,7 +302,7 @@ failing-smoke-test: the release deploys, the smoke test fails, and staging is re
                         // as an environment variable, never as interpolated script text.
                         sh '''
                             jq -n \
-                                --arg build "$BUILD_NUMBER" --arg version "$ARTIFACT_VERSION" --arg commit "$GIT_COMMIT" \
+                                --arg build "$BUILD_NUMBER" --arg version "$ARTIFACT_VERSION" --arg commit "$RELEASE_COMMIT" \
                                 --arg image "$IMAGE_REF" --arg approver "$APPROVER" --arg reason "$APPROVAL_REASON" \
                                 --arg approvedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
                                 '{build: $build, version: $version, commit: $commit, image: $image,
@@ -356,7 +359,7 @@ failing-smoke-test: the release deploys, the smoke test fails, and staging is re
         }
         failure {
             echo """FAILURE NOTIFICATION: ${env.JOB_NAME} #${env.BUILD_NUMBER} failed.
-  Commit  : ${env.GIT_COMMIT ?: 'not available'}
+  Commit  : ${env.RELEASE_COMMIT ?: 'not available'}
   Version : ${env.ARTIFACT_VERSION ?: 'not calculated'} was NOT released to production
   Details : ${env.BUILD_URL}console"""
         }
