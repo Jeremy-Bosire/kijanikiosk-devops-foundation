@@ -75,6 +75,11 @@ custom:
     address: 0.0.0.0
     host: 127.0.0.1
     port: 4569
+    # Path-style only. With vhost-style enabled the emulator reads the first
+    # label of any DNS host name as the bucket, so a request to
+    # host.minikube.internal:4569/<bucket>/<key> was looked up in a bucket
+    # called "host" and failed with NoSuchBucket.
+    vhostBuckets: false
     directory: ${env:S3_DATA_DIR, './.s3-local'}
     # The emulator (s3rver) accepts exactly one key pair, S3RVER / S3RVER, and
     # it cannot be changed. It is a public constant of the tool, not a secret.
