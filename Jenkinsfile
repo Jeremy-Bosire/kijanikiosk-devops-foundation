@@ -221,7 +221,8 @@ failing-smoke-test: the release deploys, the smoke test fails, and staging is re
                                     FAULT_ARGS="--simulate-fault unready-config"
                                 fi
                                 # deploy.sh waits for the rollout and rolls back by itself if the pods never become Ready.
-                                scripts/deploy.sh staging "$IMAGE_REF" \
+                                # Staging gives up after 60s: a healthy pod is Ready in under 10s.
+                                ROLLOUT_TIMEOUT=60s scripts/deploy.sh staging "$IMAGE_REF" \
                                     --reason "build #$BUILD_NUMBER, $ARTIFACT_VERSION, automatic staging deploy" $FAULT_ARGS
                             '''
                         }
