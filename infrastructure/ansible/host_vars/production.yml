@@ -1,0 +1,14 @@
+---
+# Production configuration for kk-payments. Rendered into the kk-payments-config
+# ConfigMap in the production namespace.
+kk_config:
+  APP_ENV: production
+  LOG_LEVEL: info
+  DB_HOST: payments-db.prod.kijanikiosk.internal
+  DB_PORT: "5432"
+  DB_NAME: kk_payments
+  RECEIPTS_BUCKET: kk-payments-receipts-production
+  NOTIFICATIONS_BUCKET: kk-notifications-production
+  # Local S3 endpoint of the production receipt chain (ci/docker-compose.yml).
+  S3_ENDPOINT: http://host.minikube.internal:4570
+  AWS_REGION: af-south-1

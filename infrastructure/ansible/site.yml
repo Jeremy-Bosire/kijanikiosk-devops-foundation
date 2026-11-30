@@ -1,0 +1,23 @@
+---
+# Configures what Terraform provisioned.
+#
+#   Terraform  -> namespaces, quota, CI deployer identity      (infrastructure/terraform)
+#   Ansible    -> per-environment config, secrets, isolation,
+#                 and the monitoring stack                      (this playbook)
+#   Jenkins    -> the kk-payments Deployment and Service        (Jenkinsfile, k8s/)
+#
+# Run through infrastructure/provision.sh, which generates the inventory from
+# Terraform's outputs. A second run must report changed=0.
+
+- name: Configure kk-payments environments
+  hosts: kk_environments
+  gather_facts: false
+  roles:
+    - environment
+
+- name: Configure monitoring
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - monitoring

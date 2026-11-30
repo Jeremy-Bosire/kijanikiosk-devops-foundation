@@ -1,0 +1,103 @@
+---
+# One run per environment (inventory host). kk_namespace comes from Terraform.
+
+- name: Read the namespace Terraform provisioned
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Namespace
+    name: "{{ kk_namespace }}"
+  register: kk_ns
+
+- name: Stop if the namespace does not exist
+  ansible.builtin.assert:
+    that: kk_ns.resources | length == 1
+    fail_msg: "Namespace {{ kk_namespace }} not found. Run Terraform first (infrastructure/provision.sh)."
+    quiet: true
+
+- name: Stop if a quota was expected but Terraform did not apply one
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: ResourceQuota
+    namespace: "{{ kk_namespace }}"
+    name: environment-quota
+  register: kk_quota
+  failed_when: kk_quota_applied | bool and kk_quota.resources | length == 0
+
+- name: Apply environment configuration (ConfigMap)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('ansible.builtin.template', 'configmap.yml.j2') | from_yaml }}"
+  register: kk_configmap
+
+- name: Apply receipt store credentials (Secret)
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      type: Opaque
+      metadata:
+        name: "{{ kk_secret_name }}"
+        namespace: "{{ kk_namespace }}"
+        labels:
+          app: "{{ kk_app_name }}"
+          app.kubernetes.io/part-of: kijanikiosk
+          app.kubernetes.io/managed-by: ansible
+          kijanikiosk.io/environment: "{{ inventory_hostname }}"
+      data:
+        AWS_ACCESS_KEY_ID: "{{ lookup('ansible.builtin.file', kk_secrets_dir ~ '/receipts_s3_access_key_id') | b64encode }}"
+        AWS_SECRET_ACCESS_KEY: "{{ lookup('ansible.builtin.file', kk_secrets_dir ~ '/receipts_s3_secret_access_key') | b64encode }}"
+  no_log: true
+  register: kk_secret
+
+- name: Isolate kk-payments from other namespaces (NetworkPolicy)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('ansible.builtin.template', 'networkpolicy.yml.j2') | from_yaml }}"
+
+- name: Check whether kk-payments is already deployed
+  kubernetes.core.k8s_info:
+    api_version: apps/v1
+    kind: Deployment
+    namespace: "{{ kk_namespace }}"
+    name: "{{ kk_app_name }}"
+  register: kk_deployment
+
+# Pods read the ConfigMap and Secret as environment variables at start-up, so a
+# change only takes effect after a restart. The annotation value is the new
+# ConfigMap/Secret version, which makes this a no-op when nothing changed.
+- name: Roll kk-payments so running pods pick up changed configuration
+  kubernetes.core.k8s:
+    state: patched
+    api_version: apps/v1
+    kind: Deployment
+    namespace: "{{ kk_namespace }}"
+    name: "{{ kk_app_name }}"
+    definition:
+      spec:
+        template:
+          metadata:
+            annotations:
+              kijanikiosk.io/config-version: "{{ kk_configmap.result.metadata.resourceVersion }}-{{ kk_secret.result.metadata.resourceVersion }}"
+  when:
+    - kk_deployment.resources | length > 0
+    - kk_configmap.changed or kk_secret.changed
+
+- name: Read the configuration back from the cluster
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: ConfigMap
+    namespace: "{{ kk_namespace }}"
+    name: "{{ kk_configmap_name }}"
+  register: kk_live_config
+
+- name: Verify the live configuration matches this environment
+  ansible.builtin.assert:
+    that:
+      - kk_live_config.resources[0].data.APP_ENV == inventory_hostname
+      - kk_live_config.resources[0].data.DB_HOST == kk_config.DB_HOST
+      - kk_live_config.resources[0].data.RECEIPTS_BUCKET is search(inventory_hostname)
+    success_msg: >-
+      {{ inventory_hostname }} ({{ kk_namespace }}):
+      DB_HOST={{ kk_live_config.resources[0].data.DB_HOST }}
+      RECEIPTS_BUCKET={{ kk_live_config.resources[0].data.RECEIPTS_BUCKET }}
