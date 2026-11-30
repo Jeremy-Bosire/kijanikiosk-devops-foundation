@@ -1,0 +1,5 @@
+node_modules
+.serverless
+.s3-local
+test
+*.log

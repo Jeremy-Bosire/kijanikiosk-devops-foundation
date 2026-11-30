@@ -1,0 +1,120 @@
+# KijaniKiosk receipt chain
+#
+#   kk-payments (Kubernetes)
+#        | PutObject
+#        v
+#   kk-payments-receipts-<stage> --> kk-receipt-validator --> kk-receipts-validated-<stage>
+#                                              |                        |
+#                                              v                        v
+#                               kk-receipts-rejected-<stage>   kk-receipt-formatter --> kk-receipts-formatted-<stage>
+#                                                                                                 |
+#                                                                                                 v
+#                                                                kk-notifier --> kk-notifications-<stage>
+#
+# Locally the stack runs under serverless-offline with serverless-s3-local as
+# the S3 endpoint (see Dockerfile and ci/docker-compose.yml). The same file
+# deploys to AWS with `serverless deploy --stage <stage>`; that deployment is
+# out of scope for this project and has not been run.
+
+service: kk-receipt-chain
+frameworkVersion: "3"
+
+plugins:
+  - serverless-s3-local
+  - serverless-offline
+
+provider:
+  name: aws
+  # Serverless Framework v3 does not know nodejs22.x. The local container runs
+  # Node 22; an AWS deploy with this file would run on the Node 20 runtime.
+  runtime: nodejs20.x
+  region: af-south-1
+  stage: ${opt:stage, 'staging'}
+  memorySize: 128
+  timeout: 10
+  logRetentionInDays: 14
+  environment:
+    STAGE: ${sls:stage}
+    VALIDATED_BUCKET: ${self:custom.buckets.validated}
+    REJECTED_BUCKET: ${self:custom.buckets.rejected}
+    FORMATTED_BUCKET: ${self:custom.buckets.formatted}
+    NOTIFICATIONS_BUCKET: ${self:custom.buckets.notifications}
+    # Only set for the local emulator. Empty on AWS, where the SDK defaults apply.
+    S3_ENDPOINT: ${env:S3_ENDPOINT, ''}
+  iam:
+    role:
+      statements:
+        # Read from the three trigger buckets, write to the four output buckets.
+        # No ListBucket, no DeleteObject, no wildcard resources.
+        - Effect: Allow
+          Action: s3:GetObject
+          Resource:
+            - arn:aws:s3:::${self:custom.buckets.receipts}/*
+            - arn:aws:s3:::${self:custom.buckets.validated}/*
+            - arn:aws:s3:::${self:custom.buckets.formatted}/*
+        - Effect: Allow
+          Action: s3:PutObject
+          Resource:
+            - arn:aws:s3:::${self:custom.buckets.validated}/*
+            - arn:aws:s3:::${self:custom.buckets.rejected}/*
+            - arn:aws:s3:::${self:custom.buckets.formatted}/*
+            - arn:aws:s3:::${self:custom.buckets.notifications}/*
+
+custom:
+  buckets:
+    receipts: kk-payments-receipts-${sls:stage}
+    validated: kk-receipts-validated-${sls:stage}
+    rejected: kk-receipts-rejected-${sls:stage}
+    formatted: kk-receipts-formatted-${sls:stage}
+    notifications: kk-notifications-${sls:stage}
+  # serverless-s3-local: local S3 endpoint that also raises the bucket events.
+  s3:
+    # address is what the emulator listens on. It must not be localhost, or
+    # kk-payments pods cannot reach it from the cluster. (host is only the
+    # name the plugin's own client dials.)
+    address: 0.0.0.0
+    host: 127.0.0.1
+    port: 4569
+    directory: ${env:S3_DATA_DIR, './.s3-local'}
+    # The emulator (s3rver) accepts exactly one key pair, S3RVER / S3RVER, and
+    # it cannot be changed. It is a public constant of the tool, not a secret.
+  serverless-offline:
+    host: 0.0.0.0
+    noPrependStageInUrl: true
+
+functions:
+  kk-receipt-validator:
+    handler: src/handlers/validator.handler
+    description: Checks each receipt event written by kk-payments and routes it to validated or rejected
+    events:
+      - s3:
+          bucket: ${self:custom.buckets.receipts}
+          event: s3:ObjectCreated:*
+
+  kk-receipt-formatter:
+    handler: src/handlers/formatter.handler
+    description: Renders a validated receipt as customer-readable text
+    events:
+      - s3:
+          bucket: ${self:custom.buckets.validated}
+          event: s3:ObjectCreated:*
+
+  kk-notifier:
+    handler: src/handlers/notifier.handler
+    description: Records the (simulated) SMS delivery of a formatted receipt
+    events:
+      - s3:
+          bucket: ${self:custom.buckets.formatted}
+          event: s3:ObjectCreated:*
+
+resources:
+  Resources:
+    # Output-only buckets. The three trigger buckets are created by the s3 events above.
+    RejectedBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ${self:custom.buckets.rejected}
+    NotificationsBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ${self:custom.buckets.notifications}
