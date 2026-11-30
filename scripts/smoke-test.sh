@@ -31,8 +31,16 @@ status_of() { tail -n1 <<<"$1"; }
 
 echo "Smoke test: $ENVIRONMENT at $BASE"
 
-# 1. health
-r="$(request "$BASE/health")" || fail "/health is not reachable"
+# 1. health. The first contact is retried for a short while: this script often
+# runs seconds after a rollout, and one slow connection must not fail a release.
+r=""
+for attempt in 1 2 3 4 5; do
+  r="$(curl -sS --connect-timeout 3 --max-time 5 -w '\n%{http_code}' "$BASE/health" 2>/dev/null)" && break
+  r=""
+  echo "  ....  /health not reachable yet (attempt $attempt of 5)"
+  sleep 2
+done
+[[ -n "$r" ]] || fail "/health is not reachable after 5 attempts"
 [[ "$(status_of "$r")" == "200" ]] || fail "/health returned $(status_of "$r")"
 [[ "$(body_of "$r" | jq -r .status)" == "healthy" ]] || fail "/health status is not healthy: $(body_of "$r")"
 [[ "$(body_of "$r" | jq -r .env)" == "$ENVIRONMENT" ]] \
