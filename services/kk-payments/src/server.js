@@ -6,13 +6,15 @@ const payments = require('./index.js');
 
 const port = Number(process.env.PORT || 3001);
 const server = http.createServer((req, res) => {
-  if (req.method === 'GET' && req.url === '/health') {
+  // req.url carries the query string, so routes are matched on the parsed path.
+  const url = new URL(req.url, 'http://localhost');
+  if (req.method === 'GET' && url.pathname === '/health') {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ status: 'healthy', version: `v${pkg.version}` }));
     return;
   }
-  if (req.method === 'GET' && req.url === '/quote') {
-    const amount = Number(new URL(req.url, 'http://localhost').searchParams.get('amount'));
+  if (req.method === 'GET' && url.pathname === '/quote') {
+    const amount = Number(url.searchParams.get('amount'));
     try {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(payments.quote(amount)));
