@@ -1,31 +1,49 @@
-# Stage 1: Build the application using Node.js 22
-FROM node:22-alpine AS build
+# Build context is this directory:
+#   docker build -t kk-payments:dev services/kk-payments
+
+# Stage 1: build dist/ with the full toolchain
+FROM node:22.11.0-alpine3.20 AS build
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --no-audit --no-fund
 
 COPY src ./src
 COPY scripts ./scripts
 
-RUN npm run build
+# Stamped into dist/build-info.json and reported by /health and /metrics.
+ARG APP_VERSION=""
+ARG GIT_COMMIT="local"
+ARG BUILD_NUMBER="local"
+RUN APP_VERSION="$APP_VERSION" GIT_COMMIT="$GIT_COMMIT" BUILD_NUMBER="$BUILD_NUMBER" npm run build
 
 
-# Stage 2: Minimal production runtime
-FROM alpine:3.24 AS production
-
-# Install only the Node.js runtime and create the application user
-RUN apk add --no-cache nodejs \
-    && addgroup -S kijani \
-    && adduser -S -G kijani kijani
+# Stage 2: production dependencies only (no eslint, no test tooling)
+FROM node:22.11.0-alpine3.20 AS deps
 
 WORKDIR /app
 
+COPY package*.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
+
+
+# Stage 3: minimal runtime
+FROM alpine:3.24 AS production
+
+# Node.js runtime only. A fixed numeric UID lets Kubernetes enforce runAsNonRoot.
+RUN apk add --no-cache nodejs \
+    && addgroup -S -g 10001 kijani \
+    && adduser -S -u 10001 -G kijani kijani
+
+WORKDIR /app
+
+COPY --from=deps  --chown=kijani:kijani /app/node_modules ./node_modules
 COPY --from=build --chown=kijani:kijani /app/dist ./dist
 COPY --from=build --chown=kijani:kijani /app/package.json ./package.json
 
-USER kijani
+ENV NODE_ENV=production
+USER 10001
 
 EXPOSE 3001
 
