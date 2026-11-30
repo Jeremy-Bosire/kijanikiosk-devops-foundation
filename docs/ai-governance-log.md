@@ -4,7 +4,7 @@ This log records where AI tooling was used in the capstone, what it produced, wh
 
 ## Scope of AI use
 
-The capstone implementation was built with **Claude Code (Anthropic, model `claude-fable-5-2`)** working in this repository on 2026-11-30, directed and reviewed by Jeremy Bosire. That covers the capstone additions: the `kk-payments` service changes, the Kubernetes manifests, the receipt chain, the Terraform and Ansible code, the alert rules, the Jenkinsfile, the scripts, and first drafts of the documents in `docs/`.
+The capstone implementation was built with **Claude Code (Anthropic, model `claude-fable-5-2`)** working in this repository on 2026-11-30, directed by Jeremy Bosire. Reviewer sign-off for each entry is recorded at the end of this file. That covers the capstone additions: the `kk-payments` service changes, the Kubernetes manifests, the receipt chain, the Terraform and Ansible code, the alert rules, the Jenkinsfile, the scripts, and first drafts of the documents in `docs/`.
 
 The Week 3 to 7 material under `coursework/` predates this log and is not covered by it.
 
