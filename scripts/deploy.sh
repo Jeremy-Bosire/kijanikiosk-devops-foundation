@@ -36,13 +36,13 @@ TIMEOUT="${ROLLOUT_TIMEOUT:-120s}"
 WORK="$ROOT/.deploy/$ENVIRONMENT"
 log() { echo "[deploy:$ENVIRONMENT] $*"; }
 
-# The environment must have been prepared by Terraform + Ansible first.
-for object in "namespace/$NAMESPACE" "configmap/kk-payments-config" "secret/kk-payments-receipts"; do
-  if ! kubectl -n "$NAMESPACE" get "$object" >/dev/null 2>&1; then
-    echo "missing $object in $NAMESPACE. Run infrastructure/provision.sh first." >&2
-    exit 1
-  fi
-done
+# The environment must have been prepared by Terraform + Ansible first. Only
+# the ConfigMap is checked: the deployer identity may not read Secrets.
+if ! kubectl -n "$NAMESPACE" get configmap/kk-payments-config >/dev/null 2>&1; then
+  echo "kk-payments-config not found in namespace $NAMESPACE (or no access to it)." >&2
+  echo "Run infrastructure/provision.sh first." >&2
+  exit 1
+fi
 
 # A throwaway kustomization on top of the committed overlay pins the image.
 # The overlay itself is never edited, so the working tree stays clean.
