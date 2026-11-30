@@ -1,0 +1,20 @@
+# Staging: the kijani-staging namespace, one replica, NodePort 30081.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kijani-staging
+resources:
+  - ../../base
+labels:
+  - pairs:
+      environment: staging
+replicas:
+  - name: kk-payments
+    count: 1
+patches:
+  - target:
+      kind: Service
+      name: kk-payments-service
+    patch: |-
+      - op: add
+        path: /spec/ports/0/nodePort
+        value: 30081
