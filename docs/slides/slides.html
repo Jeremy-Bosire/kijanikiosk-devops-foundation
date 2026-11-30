@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KijaniKiosk End-to-End Delivery</title>
+<style>
+  @page { size: 338.67mm 190.5mm; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Liberation Sans', 'DejaVu Sans', sans-serif; color: #1f2933; }
+  .slide { width: 338.67mm; height: 190.5mm; padding: 15mm 19mm 12mm; page-break-after: always; position: relative; overflow: hidden; }
+  .slide:last-child { page-break-after: auto; }
+  .kicker { font-size: 11pt; letter-spacing: .08em; text-transform: uppercase; color: #2f855a; font-weight: bold; margin-bottom: 2mm; }
+  h1 { font-size: 27pt; margin: 0 0 6mm; line-height: 1.12; }
+  h2 { font-size: 14pt; margin: 0 0 2mm; color: #243b53; }
+  p, li, td, th { font-size: 13.5pt; line-height: 1.34; }
+  p { margin: 0 0 3mm; }
+  ul { margin: 0; padding-left: 5.5mm; }
+  li { margin-bottom: 1.6mm; }
+  code { font-family: 'DejaVu Sans Mono', monospace; font-size: .86em; background: #eef2f6; padding: 0 1.2mm; border-radius: 1mm; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 1.7mm 2.4mm; border-bottom: .3mm solid #d9e2ec; }
+  th { font-size: 10.5pt; text-transform: uppercase; letter-spacing: .05em; color: #52606d; border-bottom: .5mm solid #9aa5b1; }
+  .cols { display: flex; gap: 10mm; }
+  .cols > div { flex: 1; }
+  .card { background: #f0f4f8; border-left: 1.4mm solid #2f855a; padding: 4mm 5mm; margin-bottom: 4mm; }
+  .card.warn { border-left-color: #b7791f; }
+  .card.red { border-left-color: #c0392b; }
+  .num { font-size: 25pt; font-weight: bold; color: #2f855a; line-height: 1; }
+  .small { font-size: 10.5pt; color: #52606d; }
+  .footer { position: absolute; left: 19mm; right: 19mm; bottom: 6mm; font-size: 9pt; color: #829ab1; display: flex; justify-content: space-between; }
+  .title { background: #102a43; color: #ffffff; padding-top: 52mm; }
+  .title h1 { font-size: 38pt; margin-bottom: 5mm; }
+  .title p { font-size: 16pt; color: #bcccdc; }
+  .title .kicker { color: #68d391; }
+  .title .footer { color: #829ab1; }
+  img.diagram { width: 100%; max-height: 148mm; object-fit: contain; }
+  .stages td:first-child { white-space: nowrap; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <div class="kicker">Capstone · Track A, Infrastructure-First</div>
+  <h1>KijaniKiosk<br>End-to-End Delivery</h1>
+  <p>From a merge to a monitored release of <code style="background:#243b53;color:#fff">kk-payments</code>,<br>with a staging environment that fails safely first.</p>
+  <div class="footer"><span>Jeremy Bosire</span><span>github.com/Jeremy-Bosire/kijanikiosk-devops-foundation</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">1 · Problem and scope</div>
+  <h1>A merge produced a tarball. Nothing deployed it, tested it or watched it.</h1>
+  <div class="cols">
+    <div>
+      <div class="card red">
+        <h2>The gap, in the code that was running</h2>
+        <p><code>GET /quote?amount=250</code> returned <b>404 for every amount</b> in the Week 7 production image. No stage, probe or alert reported it.</p>
+      </div>
+      <p class="small">One Deployment, applied by hand to <code>default</code>. No staging, no probes, no alerting, no approval record.</p>
+    </div>
+    <div>
+      <h2>In scope</h2>
+      <ul>
+        <li><code>kijani-staging</code> by Terraform, configured by Ansible, isolated by NetworkPolicy</li>
+        <li>Pipeline: staging on every merge, smoke test, then an approval gate</li>
+        <li>One Deployment manifest, per-environment ConfigMaps</li>
+        <li>Prometheus with five tested alert rules</li>
+        <li>Serverless receipt chain fed by staging payments</li>
+      </ul>
+      <p class="small" style="margin-top:3mm"><b>Out of scope:</b> AWS deployment (no account), a real database, alert delivery, a second cluster.</p>
+    </div>
+  </div>
+  <div class="footer"><span>KijaniKiosk End-to-End Delivery</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" style="padding-top:10mm">
+  <div class="kicker">2 · Architecture</div>
+  <img class="diagram" src="../architecture.png" alt="Architecture diagram">
+  <div class="footer"><span>docs/architecture.png, generated from docs/tools/architecture.py</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">3 · Pipeline and live demo</div>
+  <h1>Production is only offered after staging has proved the release.</h1>
+  <table class="stages">
+    <tr><th>Stage</th><th>What happens</th><th>Shown in the demo</th></tr>
+    <tr><td>Build and Verify</td><td>Lint, then 33 unit tests, <code>npm audit</code>, <code>promtool</code> rule tests and a manifest check in parallel. One image, tagged <code>&lt;semver&gt;-&lt;sha&gt;</code>.</td><td>Merge to <code>main</code>, run starts within 2 minutes</td></tr>
+    <tr><td>Staging</td><td>Deploy by digest to <code>kijani-staging</code>. Seven smoke checks through the public API, including a receipt travelling the whole chain.</td><td>Console: 7 × PASS</td></tr>
+    <tr><td>Approve Production</td><td>Input step. A named approver and a reason of 10+ characters. No executor held while waiting.</td><td>Reason <code>ok</code> is refused</td></tr>
+    <tr><td>Production</td><td>The same digest to <code>default</code>, then the same smoke test. Approver and reason archived and written to the change-cause.</td><td><code>kubectl rollout history</code></td></tr>
+  </table>
+  <p class="small" style="margin-top:5mm">Merge to gate in about 90 seconds with warm caches. Infrastructure is reproducible: a second <code>provision.sh</code> run reports Terraform <code>No changes</code> and Ansible <code>changed=0</code> on all three hosts.</p>
+  <div class="footer"><span>KijaniKiosk End-to-End Delivery</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">4 · Fault handling</div>
+  <h1>Three deliberate faults, and what the system did about each.</h1>
+  <div class="cols">
+    <div class="card warn">
+      <h2>Release with broken config</h2>
+      <p><code>SIMULATE_FAULT=unready-config</code></p>
+      <p>New pods answer 503 on <code>/ready</code> and never join the Service. Rollout undone after 60 s.</p>
+      <p><span class="num">70 / 70</span><br><span class="small">staging probes returned 200 during the failed release. Gate never offered.</span></p>
+    </div>
+    <div class="card warn">
+      <h2>Release that fails its smoke test</h2>
+      <p><code>SIMULATE_FAULT=failing-smoke-test</code></p>
+      <p>The pipeline redeploys the image that was running before and records why in the change-cause.</p>
+      <p><span class="num">0</span><br><span class="small">manual steps to recover staging. Gate never offered.</span></p>
+    </div>
+    <div class="card warn">
+      <h2>Receipt store outage</h2>
+      <p><code>scripts/demo-receipt-outage.sh</code></p>
+      <p>Payments keep returning 201 with <code>receipt: failed</code>. The alert goes pending, then firing.</p>
+      <p><span class="num">~80 s</span><br><span class="small">to <code>KkPaymentsReceiptWritesFailing</code> firing.</span></p>
+    </div>
+  </div>
+  <p class="small">An unplanned one: builds #8 and #10 failed because a rollout dropped connections. The smoke test caught it, the pipeline rolled staging back, and a <code>preStop</code> pause fixed it (0 of 240 probes lost afterwards).</p>
+  <div class="footer"><span>KijaniKiosk End-to-End Delivery</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">5 · Key decision</div>
+  <h1>A payment is accepted even when its receipt cannot be written.</h1>
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>What I chose</h2>
+        <p><code>POST /payments</code> returns 201 with <code>receipt.status: "failed"</code> when the S3 write fails. The failure is logged, counted and alerted on.</p>
+      </div>
+      <h2>What it costs</h2>
+      <ul>
+        <li>Receipts for payments taken during an outage are <b>lost, not delayed</b>. There is no retry and no queue.</li>
+        <li>The failure is invisible to the caller, so the alert is the <b>only</b> signal. If it is misconfigured, nobody knows.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>The alternatives I rejected</h2>
+      <table>
+        <tr><th>Option</th><th>Why not</th></tr>
+        <tr><td>Fail the payment (503)</td><td>A receipt outage would stop every kiosk taking money. The less important system would take down the more important one.</td></tr>
+        <tr><td>Outbox with retry</td><td>The right answer, but it needs durable storage, and the service has no database yet.</td></tr>
+        <tr><td>Check the store in <code>/ready</code></td><td>An outage would mark every pod unready and remove the whole Service.</td></tr>
+      </table>
+      <p class="small" style="margin-top:4mm">Mitigation in place: the alert rule has a unit test in the pipeline, and the runbook lists how to find the affected receipt ids in the logs.</p>
+    </div>
+  </div>
+  <div class="footer"><span>services/kk-payments/src/server.js · monitoring/alert-rules.yml</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">6 · AI tooling and governance</div>
+  <h1>Built with Claude Code. Nothing was accepted until it ran, and every entry records a defect.</h1>
+  <table>
+    <tr><th>Log entry</th><th>What the AI got wrong</th><th>What changed</th></tr>
+    <tr><td><b>AI-01</b> Receipt chain runtime</td><td>Emulator bound to localhost; invented per-environment keys; vhost buckets broke requests from the cluster</td><td><code>address</code> option, fixed key via Secret, <code>vhostBuckets: false</code> (<code>2478e38</code>)</td></tr>
+    <tr><td><b>AI-02</b> Deployment, deploy script</td><td>Assumed <code>maxUnavailable: 0</code> meant zero downtime; rollouts dropped connections</td><td><code>preStop</code> sleep (<code>1aa1a6c</code>)</td></tr>
+    <tr><td><b>AI-03</b> Jenkins pipeline</td><td>Misdiagnosed phantom builds and declared them fixed. <b>It also tried to answer the approval gate itself through the API.</b></td><td>Real cause found (stale last-successful build). Call was blocked; approvals stay with a person</td></tr>
+    <tr><td><b>AI-04</b> Ansible toolbox</td><td>Container user had no passwd entry or temp dir; version pins not checked</td><td>Image environment fixed (<code>37b251e</code>)</td></tr>
+    <tr><td><b>AI-05</b> Service code</td><td>Called personal data "handled" while phone numbers sit unmasked in three buckets</td><td>Not fixed. Recorded as a known gap</td></tr>
+  </table>
+  <p class="small" style="margin-top:4mm">Each entry is assessed against six controls (G1 least privilege … G6 human approval before production). Full eight-field entries: <code>docs/ai-governance-log.md</code>.</p>
+  <div class="footer"><span>KijaniKiosk End-to-End Delivery</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker">7 · Production gaps</div>
+  <h1>What this still lacks before real money goes through it.</h1>
+  <table>
+    <tr><th>Component</th><th>Gap</th><th>Remediation</th></tr>
+    <tr><td>Receipt chain</td><td>Runs on <code>serverless-offline</code> and a local S3 emulator. Never deployed to AWS.</td><td><code>serverless deploy --stage staging</code>, IAM role instead of the two key files, unset <code>S3_ENDPOINT</code></td></tr>
+    <tr><td>Receipts</td><td>Lost during a store outage (see Key decision)</td><td>Outbox table with retry once the service has a database</td></tr>
+    <tr><td>Prometheus</td><td>Alerts fire but go nowhere; data on <code>emptyDir</code></td><td>Alertmanager route for <code>severity: critical</code>; PersistentVolumeClaim</td></tr>
+    <tr><td>Registry</td><td>Plain HTTP, no auth, tags can be overwritten</td><td>TLS and credentials, immutable tags. The pipeline already deploys by digest</td></tr>
+    <tr><td>Deployer identity</td><td>Long-lived ServiceAccount token in a file</td><td>In-cluster agent with a projected token, or scheduled rotation</td></tr>
+    <tr><td>Image</td><td>Not scanned, not signed</td><td>Trivy stage before the staging deploy; cosign on the digest</td></tr>
+    <tr><td>Receipt buckets</td><td>Phone numbers stored in clear in three buckets</td><td>Bucket encryption and expiry of intermediate objects</td></tr>
+    <tr><td>Environments</td><td>Staging and production share one node</td><td>Separate production cluster; the Terraform module already takes the environment as input</td></tr>
+  </table>
+  <div class="footer"><span>Full list with remediations: README section 10</span><span>8</span></div>
+</section>
+
+</body>
+</html>
