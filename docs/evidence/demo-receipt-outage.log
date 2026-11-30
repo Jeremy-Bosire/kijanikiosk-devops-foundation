@@ -1,0 +1,35 @@
+
+== Before: alert is inactive
+{"receiptId":"rcpt_b0a043cc-b558-42a7-b08c-7236ee5fc9c3","receipt":"stored"}
+
+== Fault: stopping kk-receipts-staging (the staging receipt store and chain)
+
+== Payments during the outage (expect 201 with receipt failed)
+payment 1: HTTP 201 in 0.045388s
+payment 2: HTTP 201 in 0.024326s
+payment 3: HTTP 201 in 0.049517s
+{"receiptId":"rcpt_bb3cf3d4-0e4b-44bc-bab8-6d18ffe0f6ee","receipt":"failed"}
+
+== Waiting for KkPaymentsReceiptWritesFailing to fire (rule: failures in 5m > 0, for 1m)
+    5s  inactive
+   10s  inactive
+   15s  inactive
+   20s  pending
+   25s  pending
+   30s  pending
+   35s  pending
+   40s  pending
+   45s  pending
+   50s  pending
+   55s  pending
+   60s  pending
+   65s  pending
+   70s  pending
+   75s  pending
+   80s  firing
+  critical: kk-payments in kijani-staging cannot write receipt events
+
+== Recovery: starting kk-receipts-staging
+new payment rcpt_f17949ab-7056-4d51-9ac7-07c29aaad857: receipt notified
+
+The alert clears by itself once 5 minutes pass without a failed write: http://192.168.49.2:30090/alerts
