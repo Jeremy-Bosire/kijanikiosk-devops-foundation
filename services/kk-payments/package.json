@@ -1,7 +1,7 @@
 {
   "name": "kijanikiosk-payments",
-  "version": "1.0.0",
-  "description": "KijaniKiosk payments core: amount validation and fee calculation",
+  "version": "1.1.0",
+  "description": "KijaniKiosk payments service: quotes, payment acceptance and receipt events",
   "main": "dist/index.js",
   "files": [
     "dist/"
@@ -21,5 +21,8 @@
     "@eslint/js": "9.39.5",
     "eslint": "9.39.5",
     "globals": "16.5.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1181.0"
   }
 }
