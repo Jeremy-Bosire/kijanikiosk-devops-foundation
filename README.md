@@ -4,12 +4,24 @@ End-to-end delivery for `kk-payments`, the KijaniKiosk payments service: infrast
 
 This is the Track A (infrastructure-first) capstone. Everything runs on one Linux machine with Docker and minikube. There is no cloud account involved.
 
+## Capstone deliverables
+
+Everything submitted for the capstone is in this repository. The table follows the numbering of the submission brief.
+
+| # | Deliverable | Where | Status |
+| :-- | :--- | :--- | :--- |
+| 1 | Project scope and architecture diagram | [docs/project-scope.pdf](docs/project-scope.pdf) ([source](docs/project-scope.md)), [docs/architecture.png](docs/architecture.png) | Complete |
+| 2 | Working repository | This repository. Start at [Setup](#4-setup). | Complete. Production has not yet been released through the approval gate. |
+| 3 | Pipeline demonstration | Run logs in [docs/evidence/](docs/evidence/): staging deploy and smoke test, a run stopped at the approval gate, both injected faults, the outage demo | Logs only. The recording of an approved run through to production is still to be added. |
+| 4 | Peer feedback log | [docs/feedback-log.md](docs/feedback-log.md), written against [docs/test-plan.md](docs/test-plan.md). [GitHub Issues](https://github.com/Jeremy-Bosire/kijanikiosk-devops-foundation/issues) | Six self-review findings with commits. The peer session is still to be recorded. |
+| 5 | Slide deck | [docs/slides/kijanikiosk-capstone-slides.pdf](docs/slides/kijanikiosk-capstone-slides.pdf) ([source](docs/slides/slides.html)) | Complete |
+| 6 | Reflection | [docs/reflection.md](docs/reflection.md) | Working notes. The reflection is written after the live demo. |
+
+Supporting documents:
+
 | | |
 | :--- | :--- |
-| Scope and success criteria | [docs/project-scope.md](docs/project-scope.md) ([PDF](docs/project-scope.pdf)) |
-| Architecture diagram | [docs/architecture.png](docs/architecture.png) |
 | AI governance log | [docs/ai-governance-log.md](docs/ai-governance-log.md) |
-| Test plan and feedback log | [docs/test-plan.md](docs/test-plan.md), [docs/feedback-log.md](docs/feedback-log.md) |
 | Alert runbook | [docs/runbook.md](docs/runbook.md) |
 | Demo script | [docs/demo-script.md](docs/demo-script.md) |
 
