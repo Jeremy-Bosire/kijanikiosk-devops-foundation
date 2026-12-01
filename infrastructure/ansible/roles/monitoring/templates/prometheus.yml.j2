@@ -1,0 +1,50 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+scrape_configs:
+  # kk-payments pods in every environment namespace, discovered through the API.
+  - job_name: kk-payments
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names: {{ monitoring_scrape_namespaces.keys() | list | to_json }}
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_label_app]
+        regex: kk-payments
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        regex: "true"
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_phase]
+        regex: Running
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_ip, __meta_kubernetes_pod_annotation_prometheus_io_port]
+        regex: (.+);(.+)
+        target_label: __address__
+        replacement: $1:$2
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+        regex: (.+)
+        target_label: __metrics_path__
+      - source_labels: [__meta_kubernetes_namespace]
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+{% for namespace, environment in monitoring_scrape_namespaces | dictsort %}
+      - source_labels: [__meta_kubernetes_namespace]
+        regex: {{ namespace }}
+        target_label: environment
+        replacement: {{ environment }}
+{% endfor %}
+
+  # Deployment and pod state (available replicas, restart counts).
+  - job_name: kube-state-metrics
+    static_configs:
+      - targets: ["kube-state-metrics.{{ monitoring_namespace }}.svc:8080"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

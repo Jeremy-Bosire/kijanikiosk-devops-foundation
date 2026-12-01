@@ -1,0 +1,15 @@
+---
+# Staging configuration for kk-payments. Rendered into the kk-payments-config
+# ConfigMap in the staging namespace. The namespace name itself (kk_namespace)
+# comes from Terraform through the generated inventory.
+kk_config:
+  APP_ENV: staging
+  LOG_LEVEL: debug
+  DB_HOST: payments-db.staging.kijanikiosk.internal
+  DB_PORT: "5432"
+  DB_NAME: kk_payments_staging
+  RECEIPTS_BUCKET: kk-payments-receipts-staging
+  NOTIFICATIONS_BUCKET: kk-notifications-staging
+  # Local S3 endpoint of the staging receipt chain (ci/docker-compose.yml).
+  S3_ENDPOINT: http://host.minikube.internal:4569
+  AWS_REGION: af-south-1

@@ -1,0 +1,114 @@
+# Unit tests for alert-rules.yml:  promtool test rules monitoring/alert-rules.test.yml
+rule_files:
+  - alert-rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  # Receipt writes start failing in staging at t=5m. Production stays healthy.
+  - name: receipt write failures fire for the affected namespace only
+    interval: 15s
+    input_series:
+      - series: 'kk_payments_receipt_writes_total{namespace="kijani-staging", result="error"}'
+        values: '0x20 1+1x20'
+      - series: 'kk_payments_receipt_writes_total{namespace="default", result="error"}'
+        values: '0x41'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: KkPaymentsReceiptWritesFailing
+        exp_alerts: []
+      # Failing, but not yet for the full 1m "for" window.
+      - eval_time: 5m45s
+        alertname: KkPaymentsReceiptWritesFailing
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: KkPaymentsReceiptWritesFailing
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: kk-payments
+              namespace: kijani-staging
+            exp_annotations:
+              summary: "kk-payments in kijani-staging cannot write receipt events"
+              description: >-
+                8 receipt writes failed in the last 5 minutes.
+                Payments are being accepted but no receipt event reaches the bucket, so
+                the receipt chain does not run and customers get no receipt.
+              runbook: docs/runbook.md#kkpaymentsreceiptwritesfailing
+
+  # 1 request/s to /payments, 10% of them 503, plus healthy probe traffic.
+  - name: error rate above 5 percent fires after 2 minutes and ignores probe traffic
+    interval: 15s
+    input_series:
+      - series: 'kk_payments_http_requests_total{namespace="default", route="/payments", status="201"}'
+        values: '0+135x40'
+      - series: 'kk_payments_http_requests_total{namespace="default", route="/payments/:id/receipt", status="503"}'
+        values: '0+15x40'
+      - series: 'kk_payments_http_requests_total{namespace="default", route="/health", status="200"}'
+        values: '0+3000x40'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KkPaymentsHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: kk-payments
+              namespace: default
+            exp_annotations:
+              summary: "kk-payments in default is failing 10% of requests"
+              description: "More than 5% of quote and payment requests returned a 5xx status over the last 5 minutes."
+              runbook: docs/runbook.md#kkpaymentshigherrorrate
+
+  - name: a 2 percent error rate does not fire
+    interval: 15s
+    input_series:
+      - series: 'kk_payments_http_requests_total{namespace="default", route="/payments", status="201"}'
+        values: '0+147x40'
+      - series: 'kk_payments_http_requests_total{namespace="default", route="/payments", status="500"}'
+        values: '0+3x40'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KkPaymentsHighErrorRate
+        exp_alerts: []
+
+  - name: zero available replicas fires after one minute
+    interval: 15s
+    input_series:
+      - series: 'kube_deployment_status_replicas_available{namespace="kijani-staging", deployment="kk-payments"}'
+        values: '1x8 0x12'
+    alert_rule_test:
+      - eval_time: 2m30s
+        alertname: KkPaymentsNoReadyPods
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: KkPaymentsNoReadyPods
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: kk-payments
+              namespace: kijani-staging
+              deployment: kk-payments
+            exp_annotations:
+              summary: "kk-payments in kijani-staging has no ready pods"
+              description: "The Deployment has had zero available replicas for 1 minute. Nothing is serving this environment."
+              runbook: docs/runbook.md#kkpaymentsnoreadypods
+
+  - name: three restarts in fifteen minutes fire the restart alert
+    interval: 1m
+    input_series:
+      - series: 'kube_pod_container_status_restarts_total{namespace="default", pod="kk-payments-abc", container="kk-payments"}'
+        values: '0 0 1 2 3 4 4 4 4 4 4 4 4 4 4 4'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: KkPaymentsPodRestarting
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              service: kk-payments
+              namespace: default
+              pod: kk-payments-abc
+              container: kk-payments
+            exp_annotations:
+              summary: "kk-payments-abc in default restarted 4 times in 15 minutes"
+              description: "The container is crash-looping or failing its liveness probe. Check `kubectl logs --previous`."
+              runbook: docs/runbook.md#kkpaymentspodrestarting

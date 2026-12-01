@@ -1,0 +1,101 @@
+# One Deployment for every environment. Anything that differs between staging
+# and production comes from the kk-payments-config ConfigMap and the
+# kk-payments-receipts Secret in the target namespace (both managed by Ansible),
+# or from the small patches in k8s/overlays/<environment>.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kk-payments
+  labels:
+    app: kk-payments
+    app.kubernetes.io/name: kk-payments
+    app.kubernetes.io/part-of: kijanikiosk
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: kk-payments
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Never remove a serving pod before its replacement is Ready. A release
+      # that cannot become Ready stalls with the old version still serving.
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: kk-payments
+        app.kubernetes.io/name: kk-payments
+        app.kubernetes.io/part-of: kijanikiosk
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3001"
+        prometheus.io/path: /metrics
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kk-payments
+          # Replaced at deploy time by scripts/deploy.sh with the exact image
+          # digest the pipeline built and tested.
+          image: kk-payments
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3001
+          env:
+            - name: PORT
+              value: "3001"
+          envFrom:
+            - configMapRef:
+                name: kk-payments-config
+            - secretRef:
+                name: kk-payments-receipts
+          lifecycle:
+            # A terminating pod stays in the Service for a moment while the
+            # endpoint removal propagates. Without this pause the process got
+            # SIGTERM at once and connections routed to it during a rollout
+            # hung. The pause keeps it serving until traffic has moved away.
+            preStop:
+              sleep:
+                seconds: 5
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+            failureThreshold: 15
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

@@ -1,0 +1,65 @@
+# Jenkins configuration as code. ${...} values are resolved from Docker secrets
+# mounted at /run/secrets/<name> or from the container environment; nothing
+# secret is stored in this file.
+jenkins:
+  systemMessage: "KijaniKiosk CI: configured as code (ci/jenkins/casc.yaml)"
+  numExecutors: 2
+  mode: NORMAL
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: ${jenkins_admin_password}
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          # Kubeconfig for the jenkins-deployer ServiceAccount created by
+          # Terraform. The pipeline binds it only around kubectl steps.
+          - file:
+              scope: GLOBAL
+              id: kk-deployer-kubeconfig
+              fileName: kubeconfig
+              secretBytes: "${readFileBase64:/run/secrets/kk_deployer_kubeconfig}"
+              description: "Least-privilege deployer for kijani-staging and production"
+
+security:
+  globalJobDslSecurityConfiguration:
+    useScriptSecurity: false
+
+unclassified:
+  location:
+    url: http://localhost:8080/
+
+jobs:
+  - script: |
+      pipelineJob('kijanikiosk-payments') {
+        description('kk-payments delivery: verify, build image, deploy to staging, smoke test, approval gate, deploy to production')
+        // Same poll as the Jenkinsfile, declared here too so it is active before the first run.
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM { scmpoll_spec('H/2 * * * *') }
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${PIPELINE_REPO_URL}') }
+                // A full ref, not '*/<branch>': the wildcard form made SCM polling match
+                // other branches whose names share a path segment and start extra builds.
+                branch('refs/heads/${PIPELINE_BRANCH}')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(false)
+          }
+        }
+      }

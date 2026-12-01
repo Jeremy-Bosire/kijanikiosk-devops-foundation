@@ -1,0 +1,67 @@
+---
+# Prometheus and kube-state-metrics in their own namespace, with the alert
+# rules taken from monitoring/alert-rules.yml at the top of the repository.
+
+- name: Load the Prometheus configuration and the committed alert rules
+  ansible.builtin.set_fact:
+    monitoring_prometheus_config: "{{ lookup('ansible.builtin.template', 'prometheus.yml.j2') }}"
+    monitoring_alert_rules: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../monitoring/alert-rules.yml') }}"
+
+- name: Create the monitoring namespace
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ monitoring_namespace }}"
+        labels:
+          app.kubernetes.io/part-of: kijanikiosk
+          app.kubernetes.io/managed-by: ansible
+
+- name: Grant read access to the environment namespaces
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('ansible.builtin.template', 'rbac.yml.j2') | from_yaml_all | list }}"
+
+- name: Publish the scrape configuration and alert rules
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: "{{ item.name }}"
+        namespace: "{{ monitoring_namespace }}"
+        labels:
+          app: prometheus
+          app.kubernetes.io/managed-by: ansible
+      data: "{{ item.data }}"
+  loop:
+    - name: prometheus-config
+      data:
+        prometheus.yml: "{{ monitoring_prometheus_config }}"
+    - name: prometheus-rules
+      data:
+        kk-payments.yml: "{{ monitoring_alert_rules }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Deploy Prometheus and kube-state-metrics and wait for them to be ready
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('ansible.builtin.template', 'workloads.yml.j2') | from_yaml_all | list }}"
+    wait: true
+    wait_timeout: 300
+
+- name: Verify Prometheus loaded the kk-payments alert rules
+  ansible.builtin.uri:
+    url: "http://{{ monitoring_cluster_ip }}:{{ monitoring_prometheus_node_port }}/api/v1/rules"
+    return_content: true
+  register: monitoring_rules
+  retries: 12
+  delay: 5
+  until:
+    - monitoring_rules.status == 200
+    - monitoring_rules.json.data.groups | map(attribute='rules') | flatten | map(attribute='name') | select('match', '^KkPayments') | list | length >= 5
+  changed_when: false

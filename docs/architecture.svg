@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2080 1270" width="2080" height="1270">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker>
+  <marker id="arrow-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#3e4c59"/></marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+</defs>
+<rect x="0" y="0" width="2080" height="1270" rx="0" fill="#f8f9fb" stroke="#f8f9fb" stroke-width="1.5"/>
+<text x="30" y="38" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="22" font-weight="bold" fill="#1f2933" text-anchor="start">KijaniKiosk end-to-end delivery: architecture</text>
+<text x="2050" y="38" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="end">Track A · everything runs on one Linux host · arrows are labelled with what crosses them</text>
+<rect x="30" y="140" width="240" height="230" rx="12" fill="#f5f0ff" stroke="#6b46c1" stroke-width="2"/>
+<text x="46" y="166" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="bold" fill="#6b46c1" text-anchor="start">provision.sh</text>
+<text x="46" y="185" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">run by the operator</text>
+<rect x="400" y="130" width="470" height="470" rx="12" fill="#f0f4f8" stroke="#486581" stroke-width="2"/>
+<text x="416" y="156" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="bold" fill="#486581" text-anchor="start">Docker host: delivery stack</text>
+<text x="416" y="175" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">ci/docker-compose.yml</text>
+<rect x="1090" y="130" width="930" height="720" rx="12" fill="#eef6ff" stroke="#1f6feb" stroke-width="2"/>
+<text x="1106" y="156" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1f6feb" text-anchor="start">minikube cluster (Kubernetes v1.37)</text>
+<text x="1106" y="175" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">192.168.49.2</text>
+<rect x="400" y="905" width="1620" height="345" rx="12" fill="#f0f4f8" stroke="#486581" stroke-width="2"/>
+<text x="425" y="1158" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="bold" fill="#486581" text-anchor="start">Docker host: serverless receipt chain</text>
+<text x="425" y="1178" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">serverless-offline + local S3 endpoint, one container per stage</text>
+<text x="425" y="1195" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">(kk-receipts-staging :4569, kk-receipts-production :4570)</text>
+<rect x="48" y="195" width="204" height="62" rx="8" fill="#ffffff" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="150.0" y="223.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">Ansible</text>
+<text x="150.0" y="240.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">site.yml, 2 roles</text>
+<rect x="48" y="290" width="204" height="62" rx="8" fill="#ffffff" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="150.0" y="318.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">Terraform</text>
+<text x="150.0" y="335.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">kubernetes provider</text>
+<rect x="30" y="425" width="240" height="50" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="150.0" y="456.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">Developer</text>
+<rect x="30" y="525" width="240" height="64" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="150.0" y="554.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">GitHub repository</text>
+<text x="150.0" y="571.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">feature/* → develop → main</text>
+<rect x="30" y="690" width="240" height="56" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="150.0" y="715.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">Approver</text>
+<text x="150.0" y="732.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">a person, in the Jenkins UI</text>
+<rect x="425" y="180" width="420" height="70" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="635.0" y="212.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">kk-registry</text>
+<text x="635.0" y="229.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">registry:2.8.3 · images kk-payments:&lt;semver&gt;-&lt;sha&gt;</text>
+<rect x="425" y="300" width="420" height="270" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="635" y="328" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">Jenkins: kijanikiosk-payments pipeline</text>
+<text x="445" y="362" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="start">Build and Verify</text>
+<text x="585" y="362" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">lint · unit tests · npm audit</text>
+<text x="585" y="394" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">promtool rule tests · manifest check · image</text>
+<text x="445" y="426" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="start">Staging</text>
+<text x="585" y="426" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">deploy → smoke test (7 checks)</text>
+<text x="445" y="458" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="start">Approve Production</text>
+<text x="585" y="458" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">input step, reason required</text>
+<text x="445" y="490" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="start">Production</text>
+<text x="585" y="490" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">deploy same digest → verify</text>
+<text x="445" y="522" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="start">On failure</text>
+<text x="585" y="522" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">rollout undo / redeploy previous image</text>
+<rect x="1115" y="180" width="400" height="220" rx="12" fill="#ffffff" stroke="#0b7285" stroke-width="2"/>
+<text x="1131" y="206" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0b7285" text-anchor="start">namespace monitoring</text>
+<rect x="1140" y="222" width="350" height="74" rx="8" fill="#ffffff" stroke="#0b7285" stroke-width="1.5"/>
+<text x="1315.0" y="248.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">Prometheus</text>
+<text x="1315.0" y="265.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">5 alert rules from monitoring/alert-rules.yml</text>
+<text x="1315.0" y="282.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">UI and alerts on NodePort 30090</text>
+<rect x="1140" y="340" width="350" height="44" rx="8" fill="#ffffff" stroke="#0b7285" stroke-width="1.5"/>
+<text x="1315.0" y="368.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">kube-state-metrics</text>
+<rect x="1585" y="180" width="400" height="220" rx="12" fill="#ffffff" stroke="#52606d" stroke-width="2"/>
+<text x="1601" y="206" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="bold" fill="#52606d" text-anchor="start">namespaces kijani-ci · kube-system</text>
+<rect x="1610" y="228" width="350" height="64" rx="8" fill="#ffffff" stroke="#52606d" stroke-width="1.5"/>
+<text x="1785.0" y="257.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">ServiceAccount jenkins-deployer</text>
+<text x="1785.0" y="274.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">token → deployer kubeconfig</text>
+<rect x="1610" y="312" width="350" height="64" rx="8" fill="#ffffff" stroke="#52606d" stroke-width="1.5"/>
+<text x="1785.0" y="341.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">Terraform state</text>
+<text x="1785.0" y="358.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">Secret + Lease lock in kube-system</text>
+<rect x="1115" y="480" width="400" height="320" rx="12" fill="#ffffff" stroke="#b7791f" stroke-width="2"/>
+<text x="1131" y="506" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="bold" fill="#b7791f" text-anchor="start">namespace kijani-staging (staging)</text>
+<text x="1131" y="528" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="start">ConfigMap kk-payments-config: DB_HOST=payments-db.staging…</text>
+<text x="1131" y="546" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="start">Secret kk-payments-receipts · NetworkPolicy · Role kk-deployer</text>
+<text x="1131" y="564" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="start">ResourceQuota + LimitRange</text>
+<rect x="1140" y="590" width="350" height="180" rx="8" fill="#ffffff" stroke="#b7791f" stroke-width="1.5"/>
+<text x="1315.0" y="652.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">Deployment kk-payments</text>
+<text x="1315.0" y="669.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">1 replica · NodePort 30081</text>
+<text x="1315.0" y="686.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">same manifest: k8s/base/deployment.yaml</text>
+<text x="1315.0" y="703.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">probes /health /ready · /metrics</text>
+<text x="1315.0" y="720.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">JSON logs · limits · non-root</text>
+<rect x="1585" y="480" width="400" height="320" rx="12" fill="#ffffff" stroke="#2f855a" stroke-width="2"/>
+<text x="1601" y="506" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2f855a" text-anchor="start">namespace default (production)</text>
+<text x="1601" y="528" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="start">ConfigMap kk-payments-config: DB_HOST=payments-db.prod…</text>
+<text x="1601" y="546" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="start">Secret kk-payments-receipts · NetworkPolicy · Role kk-deployer</text>
+<text x="1601" y="564" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="start">no quota (not capped by Terraform)</text>
+<rect x="1610" y="590" width="350" height="180" rx="8" fill="#ffffff" stroke="#2f855a" stroke-width="1.5"/>
+<text x="1785.0" y="652.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">Deployment kk-payments</text>
+<text x="1785.0" y="669.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">2 replicas · NodePort 30001</text>
+<text x="1785.0" y="686.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">same manifest: k8s/base/deployment.yaml</text>
+<text x="1785.0" y="703.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">probes /health /ready · /metrics</text>
+<text x="1785.0" y="720.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">JSON logs · limits · non-root</text>
+<rect x="1840" y="52" width="200" height="44" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="1940.0" y="80.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="middle">Kiosk / API client</text>
+<rect x="425" y="985" width="200" height="62" rx="8" fill="#fff8e6" stroke="#b7791f" stroke-width="1.5"/>
+<text x="525.0" y="1013.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1f2933" text-anchor="middle">kk-payments-receipts-staging</text>
+<text x="525.0" y="1028.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="middle">S3 bucket</text>
+<rect x="668" y="985" width="170" height="62" rx="8" fill="#e6fffa" stroke="#2c7a7b" stroke-width="1.5"/>
+<text x="753.0" y="1013.25" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">kk-receipt-validator</text>
+<text x="753.0" y="1028.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="middle">function</text>
+<rect x="881" y="985" width="200" height="62" rx="8" fill="#fff8e6" stroke="#b7791f" stroke-width="1.5"/>
+<text x="981.0" y="1013.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1f2933" text-anchor="middle">kk-receipts-validated-staging</text>
+<text x="981.0" y="1028.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="middle">S3 bucket</text>
+<rect x="1124" y="985" width="170" height="62" rx="8" fill="#e6fffa" stroke="#2c7a7b" stroke-width="1.5"/>
+<text x="1209.0" y="1013.25" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">kk-receipt-formatter</text>
+<text x="1209.0" y="1028.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="middle">function</text>
+<rect x="1337" y="985" width="200" height="62" rx="8" fill="#fff8e6" stroke="#b7791f" stroke-width="1.5"/>
+<text x="1437.0" y="1013.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1f2933" text-anchor="middle">kk-receipts-formatted-staging</text>
+<text x="1437.0" y="1028.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="middle">S3 bucket</text>
+<rect x="1580" y="985" width="170" height="62" rx="8" fill="#e6fffa" stroke="#2c7a7b" stroke-width="1.5"/>
+<text x="1665.0" y="1013.25" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">kk-notifier</text>
+<text x="1665.0" y="1028.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="middle">function</text>
+<rect x="1793" y="985" width="200" height="62" rx="8" fill="#fff8e6" stroke="#b7791f" stroke-width="1.5"/>
+<text x="1893.0" y="1013.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1f2933" text-anchor="middle">kk-notifications-staging</text>
+<text x="1893.0" y="1028.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#52606d" text-anchor="middle">S3 bucket</text>
+<rect x="881" y="1085" width="200" height="44" rx="8" fill="#fff8e6" stroke="#b7791f" stroke-width="1.5"/>
+<text x="981.0" y="1111.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1f2933" text-anchor="middle">kk-receipts-rejected-staging</text>
+<rect x="1337" y="1160" width="656" height="66" rx="8" fill="#f0fff4" stroke="#2f855a" stroke-width="1.5"/>
+<text x="1665.0" y="1190.25" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1f2933" text-anchor="middle">kk-receipts-production</text>
+<text x="1665.0" y="1206.25" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" fill="#52606d" text-anchor="middle">the same three functions with STAGE=production and its own kk-*-production buckets</text>
+<text x="425" y="1218" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#52606d" text-anchor="start">Stands in for AWS Lambda + S3. An AWS deployment of the same serverless.yml is out of scope and has not been run.</text>
+<polyline points="150,475 150,525" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="270,556 425,556" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="270,718 600,718 600,570" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="150,352 150,400 360,400 360,330 425,330" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="252,226 285,226 285,75 1785,75 1785,130" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="252,320 310,320 310,104 1250,104 1250,130" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="635,300 635,250" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="845,215 1090,215" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="845,440 1550,440 1550,640 1610,640" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="845,500 1050,500 1050,650 1140,650" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="845,545 930,545 930,715 1140,715" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="1140,270 1102,270 1102,620 1140,620" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="1400,222 1400,160 2002,160 2002,680 1960,680" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="1315,296 1315,340" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="1492" y1="745" x2="1608" y2="745" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M1541,736 L1559,754 M1559,736 L1541,754" stroke="#c0392b" stroke-width="3"/>
+<polyline points="1940,96 1940,130" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="1200,770 1200,870 525,870 525,985" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="1893,985 1893,880 1430,880 1430,770" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="1960,740 2050,740 2050,1193 1993,1193" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)" marker-start="url(#arrow-start)"/>
+<polyline points="625,1016.0 668,1016.0" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="646.5" y="977" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1f2933" text-anchor="middle">ObjectCreated</text>
+<polyline points="838,1016.0 881,1016.0" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="859.5" y="977" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1f2933" text-anchor="middle">PutObject</text>
+<polyline points="1081,1016.0 1124,1016.0" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1102.5" y="977" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1f2933" text-anchor="middle">ObjectCreated</text>
+<polyline points="1294,1016.0 1337,1016.0" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1315.5" y="977" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1f2933" text-anchor="middle">PutObject</text>
+<polyline points="1537,1016.0 1580,1016.0" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1558.5" y="977" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1f2933" text-anchor="middle">ObjectCreated</text>
+<polyline points="1750,1016.0 1793,1016.0" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1771.5" y="977" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1f2933" text-anchor="middle">PutObject</text>
+<polyline points="753,1047 753,1107 881,1107" fill="none" stroke="#3e4c59" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="745" y="1082" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1f2933" text-anchor="end">PutObject (invalid)</text>
+<g>
+<rect x="69.94" y="488.25" width="160.12" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="150" y="502.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">git push · pull request</text>
+</g>
+<g>
+<rect x="279.82" y="537.5" width="134.36" height="37.0" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="347" y="552.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">poll every 2 min:</text>
+<text x="347" y="567.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">new commits on main</text>
+</g>
+<g>
+<rect x="334.18" y="707.25" width="211.64000000000001" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="440" y="721.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">approval + reason (who and why)</text>
+</g>
+<g>
+<rect x="149.74" y="389.25" width="224.52" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="262" y="403.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">deployer kubeconfig (secret file)</text>
+</g>
+<g>
+<rect x="588.6199999999999" y="64.25" width="842.7600000000001" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="1010" y="78.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">Ansible → Kubernetes API: ConfigMap, Secret and NetworkPolicy per environment; Prometheus, kube-state-metrics and the alert rules</text>
+</g>
+<g>
+<rect x="412.67999999999995" y="93.25" width="694.6400000000001" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="760" y="107.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">Terraform → Kubernetes API: Namespace, ResourceQuota, LimitRange, Role + RoleBinding, ServiceAccount token</text>
+</g>
+<g>
+<rect x="574.26" y="264.25" width="121.48" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="635" y="278.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">docker push image</text>
+</g>
+<g>
+<rect x="899.8199999999999" y="196.5" width="134.36" height="37.0" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="967" y="211.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">containerd pulls</text>
+<text x="967" y="226.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">the image by digest</text>
+</g>
+<g>
+<rect x="849.74" y="421.5" width="224.52" height="37.0" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="962" y="436.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">after approval: kubectl apply -k,</text>
+<text x="962" y="451.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">same digest, then verify :30001</text>
+</g>
+<g>
+<rect x="860.28" y="489.25" width="179.44000000000003" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="950" y="503.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">kubectl apply -k (staging)</text>
+</g>
+<g>
+<rect x="888.58" y="621.5" width="82.84" height="37.0" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="930" y="636.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">smoke test:</text>
+<text x="930" y="651.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">HTTP :30081</text>
+</g>
+<g transform="rotate(-90 1102 350)">
+<rect x="1034.82" y="339.25" width="134.36" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="1102" y="353.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">scrape /metrics 15s</text>
+</g>
+<g>
+<rect x="1553.5" y="149.25" width="173.00000000000003" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="1640" y="163.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">scrape /metrics every 15s</text>
+</g>
+<g>
+<rect x="1215.62" y="307.25" width="198.76000000000002" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="1315" y="321.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">scrape pod + deployment state</text>
+</g>
+<g>
+<rect x="1502.14" y="687.5" width="95.72000000000001" height="37.0" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="1550" y="702.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#c0392b" text-anchor="middle">blocked by</text>
+<text x="1550" y="717.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#c0392b" text-anchor="middle">NetworkPolicy</text>
+</g>
+<g>
+<rect x="1843.84" y="102.25" width="192.32000000000002" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="1940" y="116.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">HTTP :30001 /quote /payments</text>
+</g>
+<g>
+<rect x="725.2" y="859.25" width="269.6" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="860" y="873.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">PutObject receipt event rcpt_&lt;uuid&gt;.json</text>
+</g>
+<g>
+<rect x="1573.5" y="869.25" width="173.00000000000003" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="1660" y="883.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">GetObject delivery record</text>
+</g>
+<g transform="rotate(-90 2050 960)">
+<rect x="1899.1" y="949.25" width="301.8" height="21.5" rx="4" fill="#ffffff" stroke="#cbd2d9" stroke-width="0.8"/>
+<text x="2050" y="963.75" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">PutObject receipt / GetObject delivery record</text>
+</g>
+</svg>
