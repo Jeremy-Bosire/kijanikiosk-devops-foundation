@@ -1,0 +1,26 @@
+---
+# Values shared by every environment. Per-environment values are in host_vars/.
+
+ansible_connection: local
+
+# Secret files live outside the repository (created by ci/init-secrets.sh).
+kk_secrets_dir: "{{ lookup('env', 'KK_SECRETS_DIR') | default(lookup('env', 'HOME') ~ '/.kijanikiosk-ci', true) }}"
+
+kk_app_name: kk-payments
+kk_app_port: 3001
+kk_configmap_name: kk-payments-config
+kk_secret_name: kk-payments-receipts
+
+# Sources allowed to reach kk-payments from outside its own namespace.
+kk_monitoring_namespace: monitoring
+# The minikube Docker network: the host and Jenkins arrive through the NodePort from here.
+kk_nodeport_client_cidr: 192.168.49.0/24
+
+# Monitoring stack (roles/monitoring)
+monitoring_namespace: "{{ kk_monitoring_namespace }}"
+monitoring_prometheus_image: prom/prometheus:v3.5.0
+monitoring_prometheus_node_port: 30090
+monitoring_prometheus_retention: 2d
+monitoring_kube_state_metrics_image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.15.0
+# Namespaces Prometheus discovers kk-payments pods in, with the environment label each gets.
+monitoring_scrape_namespaces: "{{ dict(groups['kk_environments'] | map('extract', hostvars, 'kk_namespace') | zip(groups['kk_environments'])) }}"

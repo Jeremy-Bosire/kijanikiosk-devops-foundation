@@ -1,0 +1,83 @@
+# Prometheus alert rules for kk-payments.
+#
+# Loaded into Prometheus by infrastructure/ansible/roles/monitoring. Checked on
+# every pipeline run with `promtool check rules` and unit-tested with
+# `promtool test rules monitoring/alert-rules.test.yml`.
+#
+# Every rule is aggregated by namespace, so staging (kijani-staging) and
+# production (default) alert separately.
+
+groups:
+  - name: kk-payments.receipts
+    rules:
+      # The seam between Kubernetes and the serverless chain. kk-payments still
+      # answers 201 when the receipt store is unreachable, so the only place
+      # this failure is visible is this counter.
+      - alert: KkPaymentsReceiptWritesFailing
+        expr: sum by (namespace) (increase(kk_payments_receipt_writes_total{result="error"}[5m])) > 0
+        for: 1m
+        labels:
+          severity: critical
+          service: kk-payments
+        annotations:
+          summary: "kk-payments in {{ $labels.namespace }} cannot write receipt events"
+          description: >-
+            {{ $value | printf "%.0f" }} receipt writes failed in the last 5 minutes.
+            Payments are being accepted but no receipt event reaches the bucket, so
+            the receipt chain does not run and customers get no receipt.
+          runbook: docs/runbook.md#kkpaymentsreceiptwritesfailing
+
+  - name: kk-payments.requests
+    rules:
+      # Probe and scrape requests are excluded, otherwise they dilute the ratio.
+      - alert: KkPaymentsHighErrorRate
+        expr: |
+          sum by (namespace) (rate(kk_payments_http_requests_total{route=~"/quote|/payments.*", status=~"5.."}[5m]))
+            /
+          sum by (namespace) (rate(kk_payments_http_requests_total{route=~"/quote|/payments.*"}[5m]))
+            > 0.05
+        for: 2m
+        labels:
+          severity: critical
+          service: kk-payments
+        annotations:
+          summary: "kk-payments in {{ $labels.namespace }} is failing {{ $value | humanizePercentage }} of requests"
+          description: "More than 5% of quote and payment requests returned a 5xx status over the last 5 minutes."
+          runbook: docs/runbook.md#kkpaymentshigherrorrate
+
+      - alert: KkPaymentsSlowPayments
+        expr: |
+          histogram_quantile(0.95,
+            sum by (namespace, le) (rate(kk_payments_http_request_duration_seconds_bucket{route="/payments"}[5m]))
+          ) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          service: kk-payments
+        annotations:
+          summary: "kk-payments in {{ $labels.namespace }} p95 payment latency is {{ $value | humanizeDuration }}"
+          description: "95th percentile of POST /payments has been above 500 ms for 5 minutes. The usual cause is a slow receipt store."
+          runbook: docs/runbook.md#kkpaymentsslowpayments
+
+  - name: kk-payments.availability
+    rules:
+      - alert: KkPaymentsNoReadyPods
+        expr: kube_deployment_status_replicas_available{deployment="kk-payments"} < 1
+        for: 1m
+        labels:
+          severity: critical
+          service: kk-payments
+        annotations:
+          summary: "kk-payments in {{ $labels.namespace }} has no ready pods"
+          description: "The Deployment has had zero available replicas for 1 minute. Nothing is serving this environment."
+          runbook: docs/runbook.md#kkpaymentsnoreadypods
+
+      - alert: KkPaymentsPodRestarting
+        expr: increase(kube_pod_container_status_restarts_total{container="kk-payments"}[15m]) >= 3
+        labels:
+          severity: warning
+          service: kk-payments
+        annotations:
+          summary: "{{ $labels.pod }} in {{ $labels.namespace }} restarted {{ $value | printf \"%.0f\" }} times in 15 minutes"
+          description: "The container is crash-looping or failing its liveness probe. Check `kubectl logs --previous`."
+          runbook: docs/runbook.md#kkpaymentspodrestarting

@@ -1,0 +1,35 @@
+# kk-payments accepts traffic from its own namespace, from Prometheus, and from
+# NodePort clients on the minikube network. Pods in any other namespace are
+# refused, so staging and production cannot call each other.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ kk_app_name }}-isolation
+  namespace: {{ kk_namespace }}
+  labels:
+    app: {{ kk_app_name }}
+    app.kubernetes.io/part-of: kijanikiosk
+    app.kubernetes.io/managed-by: ansible
+    kijanikiosk.io/environment: {{ inventory_hostname }}
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ kk_app_name }}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ kk_monitoring_namespace }}
+      ports:
+        - protocol: TCP
+          port: {{ kk_app_port }}
+    - from:
+        - ipBlock:
+            cidr: {{ kk_nodeport_client_cidr }}
+      ports:
+        - protocol: TCP
+          port: {{ kk_app_port }}

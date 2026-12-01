@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ kk_configmap_name }}
+  namespace: {{ kk_namespace }}
+  labels:
+    app: {{ kk_app_name }}
+    app.kubernetes.io/part-of: kijanikiosk
+    app.kubernetes.io/managed-by: ansible
+    kijanikiosk.io/environment: {{ inventory_hostname }}
+data:
+{% for key, value in kk_config | dictsort %}
+  {{ key }}: {{ value | string | to_json }}
+{% endfor %}

@@ -36,13 +36,13 @@ TIMEOUT="${ROLLOUT_TIMEOUT:-120s}"
 WORK="$ROOT/.deploy/$ENVIRONMENT"
 log() { echo "[deploy:$ENVIRONMENT] $*"; }
 
-# The environment must have been prepared by Terraform + Ansible first.
-for object in "namespace/$NAMESPACE" "configmap/kk-payments-config" "secret/kk-payments-receipts"; do
-  if ! kubectl -n "$NAMESPACE" get "$object" >/dev/null 2>&1; then
-    echo "missing $object in $NAMESPACE. Run infrastructure/provision.sh first." >&2
-    exit 1
-  fi
-done
+# The environment must have been prepared by Terraform + Ansible first. Only
+# the ConfigMap is checked: the deployer identity may not read Secrets.
+if ! kubectl -n "$NAMESPACE" get configmap/kk-payments-config >/dev/null 2>&1; then
+  echo "kk-payments-config not found in namespace $NAMESPACE (or no access to it)." >&2
+  echo "Run infrastructure/provision.sh first." >&2
+  exit 1
+fi
 
 # A throwaway kustomization on top of the committed overlay pins the image.
 # The overlay itself is never edited, so the working tree stays clean.
@@ -95,11 +95,17 @@ fi
 
 log "ROLLOUT FAILED: new pods were not Ready within $TIMEOUT"
 kubectl -n "$NAMESPACE" get pods -l app=kk-payments -o wide || true
-# Show why: the newest pod's readiness response and its last log lines.
+# Show why: the newest pod's conditions and what it logged.
 NEWEST="$(kubectl -n "$NAMESPACE" get pods -l app=kk-payments --sort-by=.metadata.creationTimestamp -o name | tail -1)"
 if [[ -n "$NEWEST" ]]; then
   kubectl -n "$NAMESPACE" get "$NEWEST" -o jsonpath='{range .status.conditions[*]}{.type}={.status} {.message}{"\n"}{end}' || true
-  kubectl -n "$NAMESPACE" logs "$NEWEST" --tail=5 || true
+  # Error lines first: with debug logging on, the last lines are only probe requests.
+  LOGS="$(kubectl -n "$NAMESPACE" logs "$NEWEST" --tail=200 2>/dev/null || true)"
+  if grep -q '"level":"error"' <<<"$LOGS"; then
+    grep '"level":"error"' <<<"$LOGS" | tail -3
+  else
+    tail -5 <<<"$LOGS"
+  fi
 fi
 
 if [[ -n "$PREVIOUS" ]]; then

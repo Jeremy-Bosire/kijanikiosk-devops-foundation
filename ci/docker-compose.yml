@@ -1,67 +1,107 @@
-# KijaniKiosk CI stack: Jenkins controller + Nexus registry on one private network.
+# KijaniKiosk delivery stack: everything the pipeline needs outside the cluster.
 #
-# Secrets are read from files OUTSIDE the repository (created by init-secrets.sh)
-# and mounted as Docker secrets, so they never enter git, image layers, or the
-# Jenkins process environment that builds inherit.
+#   registry             image registry the pipeline pushes to and the cluster pulls from
+#   receipts-staging     serverless receipt chain + local S3 for staging
+#   receipts-production  the same image, stage=production, separate S3 data
+#   jenkins              pipeline controller, configured as code
 #
-#   ./init-secrets.sh
-#   docker compose up -d --build
-#   ./nexus/bootstrap-nexus.sh
+# Start it with scripts/bootstrap.sh, which runs the steps in the order they
+# depend on each other (cluster -> secrets -> Terraform/Ansible -> this file).
+#
+# Secrets are read from files OUTSIDE the repository and mounted as Docker
+# secrets, so they never enter git, image layers, or the build environment.
 
 name: kijanikiosk-ci
 
 networks:
   kk-ci:
-    name: kk-ci   # fixed name: the Jenkinsfile's Docker agent joins this network to reach Nexus
+    name: kk-ci
+  # Created by `minikube start`. Jenkins joins it to reach the Kubernetes API
+  # and the NodePorts; 192.168.49.1 is this host's address on that network.
+  minikube:
+    external: true
 
 volumes:
   jenkins_home:
-  nexus_data:
+  registry_data:
+  receipts_staging_data:
+  receipts_production_data:
 
 secrets:
   jenkins_admin_password:
     file: ${HOME}/.kijanikiosk-ci/jenkins_admin_password
-  nexus_publisher_password:
-    file: ${HOME}/.kijanikiosk-ci/nexus_publisher_password
+  # Written by Terraform (infrastructure/terraform): the least-privilege deployer identity.
+  kk_deployer_kubeconfig:
+    file: ${HOME}/.kijanikiosk-ci/kk_deployer_kubeconfig
 
 services:
-  nexus:
-    image: sonatype/nexus3:3.97.2
-    container_name: kk-nexus
+  registry:
+    image: registry:2.8.3
+    container_name: kk-registry
     networks: [kk-ci]
     ports:
-      - "127.0.0.1:8081:8081"
-      - "192.168.49.1:8082:8082"
-    environment:
-      # Sized for a 4 GB WSL VM that also hosts Jenkins and the build containers.
-      INSTALL4J_ADD_VM_PARAMS: "-Xms512m -Xmx768m -XX:MaxDirectMemorySize=512m -Djava.util.prefs.userRoot=/nexus-data/javaprefs"
+      # 127.0.0.1: the Docker daemon pushes here (localhost is trusted without TLS).
+      - "127.0.0.1:5000:5000"
+      # 192.168.49.1: the cluster pulls from here (see scripts/bootstrap-cluster.sh).
+      - "192.168.49.1:5000:5000"
     volumes:
-      - nexus_data:/nexus-data
+      - registry_data:/var/lib/registry
     restart: unless-stopped
+
+  receipts-staging: &receipt-chain
+    build: ../serverless/receipt-chain
+    image: kijanikiosk/receipt-chain:local
+    container_name: kk-receipts-staging
+    networks: [kk-ci]
+    environment:
+      STAGE: staging
+    ports:
+      # S3 endpoint for kk-payments pods in kijani-staging (host.minikube.internal:4569).
+      - "192.168.49.1:4569:4569"
+    volumes:
+      - receipts_staging_data:/data
+    restart: unless-stopped
+
+  receipts-production:
+    <<: *receipt-chain
+    container_name: kk-receipts-production
+    environment:
+      STAGE: production
+    ports:
+      - "192.168.49.1:4570:4569"
+    volumes:
+      - receipts_production_data:/data
 
   jenkins:
     build: ./jenkins
-    image: kijanikiosk/jenkins:2.580.1
+    image: kijanikiosk/jenkins:2.580.1-kk2
     container_name: kk-jenkins
-    networks: [kk-ci]
+    networks: [kk-ci, minikube]
     ports:
       - "127.0.0.1:8080:8080"
     group_add:
-      - "973"   # gid owning /var/run/docker.sock on this host, lets Jenkins start agent containers
+      # gid owning /var/run/docker.sock on this host, so Jenkins can build images
+      # and start agent containers. scripts/bootstrap.sh exports the real value.
+      - "${DOCKER_GID:-973}"
     environment:
       CASC_JENKINS_CONFIG: /casc/casc.yaml
+      # What the pipeline job builds. The default is the public repository's
+      # main branch, polled every two minutes, so a merge to main starts a run.
+      # Set PIPELINE_REPO_URL=file:///repo to build local commits before pushing.
+      PIPELINE_REPO_URL: ${PIPELINE_REPO_URL:-https://github.com/Jeremy-Bosire/kijanikiosk-devops-foundation.git}
+      PIPELINE_BRANCH: ${PIPELINE_BRANCH:-main}
       JAVA_OPTS: >-
         -Xmx512m
         -Djenkins.install.runSetupWizard=false
         -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
     secrets:
       - jenkins_admin_password
-      - nexus_publisher_password
+      - kk_deployer_kubeconfig
     volumes:
       - jenkins_home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
       - ./jenkins/casc.yaml:/casc/casc.yaml:ro
-      # The repository itself is the SCM source (file:///repo), read-only.
+      # Read-only view of this checkout, used only when PIPELINE_REPO_URL=file:///repo.
       - ..:/repo:ro
-    depends_on: [nexus]
+    depends_on: [registry]
     restart: unless-stopped

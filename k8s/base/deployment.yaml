@@ -59,6 +59,14 @@ spec:
                 name: kk-payments-config
             - secretRef:
                 name: kk-payments-receipts
+          lifecycle:
+            # A terminating pod stays in the Service for a moment while the
+            # endpoint removal propagates. Without this pause the process got
+            # SIGTERM at once and connections routed to it during a rollout
+            # hung. The pause keeps it serving until traffic has moved away.
+            preStop:
+              sleep:
+                seconds: 5
           startupProbe:
             httpGet:
               path: /health
