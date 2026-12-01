@@ -1,0 +1,21 @@
+1. Configuration differs per environment (same Deployment manifest, different ConfigMap)
+        APP_ENV          staging=staging                                        production=production
+        DB_HOST          staging=payments-db.staging.kijanikiosk.internal       production=payments-db.prod.kijanikiosk.internal
+        DB_NAME          staging=kk_payments_staging                            production=kk_payments
+        RECEIPTS_BUCKET  staging=kk-payments-receipts-staging                   production=kk-payments-receipts-production
+        S3_ENDPOINT      staging=http://host.minikube.internal:4569             production=http://host.minikube.internal:4570
+  PASS  five settings differ between staging and production
+2. Staging is capped by a ResourceQuota, production is not
+  PASS  staging quota: 1/6 pods, 128Mi/512Mi memory requested
+3. No network path between the environments (NetworkPolicy)
+  PASS  production pod -> staging service: blocked
+  PASS  staging pod -> production service: blocked
+  PASS  staging pod -> staging service: open (same namespace still works)
+4. The pipeline's deployer identity is least-privilege
+  PASS  can deploy to staging
+  PASS  can deploy to production
+  PASS  cannot read Secrets
+  PASS  cannot edit environment configuration
+  PASS  no access outside the two environment namespaces
+
+Isolation verified.

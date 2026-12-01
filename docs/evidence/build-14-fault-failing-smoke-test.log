@@ -1,0 +1,614 @@
+Started by user admin
+Checking out git file:///repo into /var/jenkins_home/workspace/kijanikiosk-payments@script/405ab6f7191f81f2c0b89d9abd78e8f6ec1b458995427cb2e2238179ca5bae91 to read Jenkinsfile
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/kijanikiosk-payments@script/405ab6f7191f81f2c0b89d9abd78e8f6ec1b458995427cb2e2238179ca5bae91/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url file:///repo # timeout=10
+Fetching upstream changes from file:///repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/feature/capstone-staging-pipeline^{commit} # timeout=10
+Checking out Revision 9894ae8993097e5a0ae5f1acede01cbdd89c3b61 (refs/remotes/origin/feature/capstone-staging-pipeline)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 9894ae8993097e5a0ae5f1acede01cbdd89c3b61 # timeout=10
+Commit message: "fix(deploy): print the pod's error lines when a rollout fails, and fail staging faster"
+ > git rev-list --no-walk 29001eccdd1cca0dde9b62c75db06b53127ee0ae # timeout=10
+[Pipeline] Start of Pipeline
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Build and Verify)
+[Pipeline] timeout
+[2026-11-30T11:14:23.972Z] Timeout set to expire in 20 min
+[Pipeline] {
+[Pipeline] node
+[2026-11-30T11:14:24.036Z] Running on Jenkins in /var/jenkins_home/workspace/kijanikiosk-payments
+[Pipeline] {
+[Pipeline] checkout
+[2026-11-30T11:14:24.113Z] The recommended git tool is: NONE
+[2026-11-30T11:14:24.113Z] No credentials specified
+[2026-11-30T11:14:24.114Z]  > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/kijanikiosk-payments/.git # timeout=10
+[2026-11-30T11:14:24.118Z] Fetching changes from the remote Git repository
+[2026-11-30T11:14:24.119Z]  > git config remote.origin.url file:///repo # timeout=10
+[2026-11-30T11:14:24.123Z] Fetching upstream changes from file:///repo
+[2026-11-30T11:14:24.123Z]  > git --version # timeout=10
+[2026-11-30T11:14:24.125Z]  > git --version # 'git version 2.47.3'
+[2026-11-30T11:14:24.125Z]  > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-11-30T11:14:24.144Z]  > git rev-parse refs/remotes/origin/feature/capstone-staging-pipeline^{commit} # timeout=10
+[2026-11-30T11:14:24.147Z] Checking out Revision 9894ae8993097e5a0ae5f1acede01cbdd89c3b61 (refs/remotes/origin/feature/capstone-staging-pipeline)
+[2026-11-30T11:14:24.147Z]  > git config core.sparsecheckout # timeout=10
+[2026-11-30T11:14:24.149Z]  > git checkout -f 9894ae8993097e5a0ae5f1acede01cbdd89c3b61 # timeout=10
+[2026-11-30T11:14:24.156Z] Commit message: "fix(deploy): print the pod's error lines when a rollout fails, and fail staging faster"
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Initialize)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
+[2026-11-30T11:14:24.631Z] + sed -n s/^  "version": "\(.*\)",$/\1/p services/kk-payments/package.json
+[2026-11-30T11:14:24.631Z] + head -n1
+[Pipeline] echo
+[2026-11-30T11:14:24.737Z] Commit           : 9894ae8993097e5a0ae5f1acede01cbdd89c3b61
+[Pipeline] echo
+[2026-11-30T11:14:24.768Z] Artifact version : 1.1.0-9894ae8
+[Pipeline] echo
+[2026-11-30T11:14:24.799Z] Fault simulation : failing-smoke-test
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Lint)
+[Pipeline] getContext
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] sh
+[2026-11-30T11:14:25.428Z] + docker inspect -f . node:22.11.0-alpine3.20
+[2026-11-30T11:14:25.428Z] .
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] withDockerContainer
+[2026-11-30T11:14:25.562Z] Jenkins seems to be running inside container 856bcdcb1bf4ea024186962db63f1b7a4d4fa963cf87a39b3dc73684b3f915b9
+[2026-11-30T11:14:25.575Z] $ docker run -t -d -u 1000:1000 -w /var/jenkins_home/workspace/kijanikiosk-payments --volumes-from 856bcdcb1bf4ea024186962db63f1b7a4d4fa963cf87a39b3dc73684b3f915b9 -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** node:22.11.0-alpine3.20 cat
+[2026-11-30T11:14:25.789Z] $ docker top 57acc854bf38fb5a652668e9f0373d7661d40373023df2c587b791bc46132081 -eo pid,comm
+[Pipeline] {
+[Pipeline] dir
+[2026-11-30T11:14:25.844Z] Running in /var/jenkins_home/workspace/kijanikiosk-payments/services/kk-payments
+[Pipeline] {
+[Pipeline] sh
+[2026-11-30T11:14:26.141Z] + node --version
+[2026-11-30T11:14:26.141Z] + npm --version
+[2026-11-30T11:14:26.141Z] + echo 'Agent: v22.11.0 / npm 10.9.0'
+[2026-11-30T11:14:26.141Z] Agent: v22.11.0 / npm 10.9.0
+[2026-11-30T11:14:26.141Z] + npm ci --prefer-offline --no-audit
+[2026-11-30T11:14:27.485Z] npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+[2026-11-30T11:14:27.485Z] 
+[2026-11-30T11:14:27.485Z] added 113 packages in 1s
+[2026-11-30T11:14:27.485Z] + npm run lint
+[2026-11-30T11:14:27.485Z] 
+[2026-11-30T11:14:27.485Z] > kijanikiosk-payments@1.1.0 lint
+[2026-11-30T11:14:27.485Z] > eslint .
+[2026-11-30T11:14:27.485Z] 
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[2026-11-30T11:14:28.107Z] $ docker stop --time=1 57acc854bf38fb5a652668e9f0373d7661d40373023df2c587b791bc46132081
+[2026-11-30T11:14:29.375Z] $ docker rm -f --volumes 57acc854bf38fb5a652668e9f0373d7661d40373023df2c587b791bc46132081
+[Pipeline] // withDockerContainer
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Verify)
+[Pipeline] parallel
+[Pipeline] { (Branch: Unit Tests)
+[Pipeline] { (Branch: Security Audit)
+[Pipeline] { (Branch: Alert Rules)
+[Pipeline] { (Branch: Manifests)
+[Pipeline] stage
+[Pipeline] { (Unit Tests)
+[Pipeline] stage
+[Pipeline] { (Security Audit)
+[Pipeline] stage
+[Pipeline] { (Alert Rules)
+[Pipeline] stage
+[Pipeline] { (Manifests)
+[Pipeline] getContext
+[Pipeline] getContext
+[Pipeline] getContext
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] sh
+[Pipeline] sh
+[Pipeline] sh
+[Pipeline] sh
+[2026-11-30T11:14:30.310Z] + kubectl kustomize k8s/overlays/staging
+[2026-11-30T11:14:30.311Z] + grep -c ^kind: /tmp/kk-staging-14.yaml
+[2026-11-30T11:14:30.311Z] + echo k8s/overlays/staging renders 2 objects
+[2026-11-30T11:14:30.311Z] k8s/overlays/staging renders 2 objects
+[2026-11-30T11:14:30.311Z] + kubectl kustomize k8s/overlays/production
+[2026-11-30T11:14:30.311Z] + grep -c ^kind: /tmp/kk-production-14.yaml
+[2026-11-30T11:14:30.311Z] + echo k8s/overlays/production renders 2 objects
+[2026-11-30T11:14:30.311Z] k8s/overlays/production renders 2 objects
+[2026-11-30T11:14:30.311Z] + grep -vE namespace:|replicas:|environment:|nodePort: /tmp/kk-staging-14.yaml
+[2026-11-30T11:14:30.311Z] + grep -vE namespace:|replicas:|environment:|nodePort: /tmp/kk-production-14.yaml
+[2026-11-30T11:14:30.311Z] + diff /tmp/kk-staging-14.common /tmp/kk-production-14.common
+[2026-11-30T11:14:30.311Z] + echo staging and production render the same Deployment and Service
+[2026-11-30T11:14:30.311Z] staging and production render the same Deployment and Service
+[2026-11-30T11:14:30.311Z] + rm -f /tmp/kk-production-14.yaml /tmp/kk-staging-14.yaml /tmp/kk-production-14.common /tmp/kk-staging-14.common
+[2026-11-30T11:14:30.311Z] + bash -n scripts/deploy.sh scripts/smoke-test.sh
+[Pipeline] }
+[2026-11-30T11:14:30.332Z] + docker inspect -f . node:22.11.0-alpine3.20
+[2026-11-30T11:14:30.333Z] .
+[2026-11-30T11:14:30.356Z] + docker inspect -f . node:22.11.0-alpine3.20
+[2026-11-30T11:14:30.356Z] .
+[Pipeline] // stage
+[2026-11-30T11:14:30.383Z] + docker inspect -f . prom/prometheus:v3.5.0
+[2026-11-30T11:14:30.383Z] .
+[Pipeline] }
+[Pipeline] }
+[Pipeline] }
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] // withEnv
+[Pipeline] withDockerContainer
+[2026-11-30T11:14:30.569Z] Jenkins seems to be running inside container 856bcdcb1bf4ea024186962db63f1b7a4d4fa963cf87a39b3dc73684b3f915b9
+[2026-11-30T11:14:30.582Z] $ docker run -t -d -u 1000:1000 -w /var/jenkins_home/workspace/kijanikiosk-payments --volumes-from 856bcdcb1bf4ea024186962db63f1b7a4d4fa963cf87a39b3dc73684b3f915b9 -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** node:22.11.0-alpine3.20 cat
+[2026-11-30T11:14:30.759Z] $ docker top dd0626ca7b6b9e712893a111a3a3559ae86efc87bab2f6ba4dec4c6e3ea29d09 -eo pid,comm
+[Pipeline] {
+[Pipeline] withDockerContainer
+[2026-11-30T11:14:30.819Z] Jenkins seems to be running inside container 856bcdcb1bf4ea024186962db63f1b7a4d4fa963cf87a39b3dc73684b3f915b9
+[2026-11-30T11:14:30.831Z] $ docker run -t -d -u 1000:1000 -w /var/jenkins_home/workspace/kijanikiosk-payments --volumes-from 856bcdcb1bf4ea024186962db63f1b7a4d4fa963cf87a39b3dc73684b3f915b9 -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** node:22.11.0-alpine3.20 cat
+[2026-11-30T11:14:31.008Z] $ docker top 5974837420a32f5096a7aabb0f174238de882e73082737d62736d4936524a9d6 -eo pid,comm
+[Pipeline] {
+[Pipeline] // withEnv
+[Pipeline] withDockerContainer
+[2026-11-30T11:14:31.108Z] Jenkins seems to be running inside container 856bcdcb1bf4ea024186962db63f1b7a4d4fa963cf87a39b3dc73684b3f915b9
+[2026-11-30T11:14:31.122Z] $ docker run -t -d -u 1000:1000 --entrypoint= -w /var/jenkins_home/workspace/kijanikiosk-payments --volumes-from 856bcdcb1bf4ea024186962db63f1b7a4d4fa963cf87a39b3dc73684b3f915b9 -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** -e ******** prom/prometheus:v3.5.0 cat
+[2026-11-30T11:14:31.319Z] $ docker top a1011757c589ca03606bcb110fcd5eeed6a72b33e2df359eca42742368fc207f -eo pid,comm
+[Pipeline] {
+[Pipeline] dir
+[2026-11-30T11:14:31.381Z] Running in /var/jenkins_home/workspace/kijanikiosk-payments/services/kk-payments
+[Pipeline] {
+[Pipeline] dir
+[2026-11-30T11:14:31.415Z] Running in /var/jenkins_home/workspace/kijanikiosk-payments/services/kk-payments
+[Pipeline] {
+[Pipeline] sh
+[Pipeline] sh
+[Pipeline] sh
+[2026-11-30T11:14:31.702Z] + promtool check rules monitoring/alert-rules.yml
+[2026-11-30T11:14:31.730Z] + npm run test:ci
+[2026-11-30T11:14:31.730Z] 
+[2026-11-30T11:14:31.730Z] > kijanikiosk-payments@1.1.0 test:ci
+[2026-11-30T11:14:31.730Z] > mkdir -p reports && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/junit.xml test/*.test.js
+[2026-11-30T11:14:31.730Z] 
+[2026-11-30T11:14:31.750Z] + npm audit '--omit=dev' '--audit-level=high'
+[2026-11-30T11:14:31.952Z] Checking monitoring/alert-rules.yml
+[2026-11-30T11:14:31.952Z]   SUCCESS: 5 rules found
+[2026-11-30T11:14:31.952Z] 
+[2026-11-30T11:14:31.952Z] + cd monitoring
+[2026-11-30T11:14:31.952Z] + promtool test rules alert-rules.test.yml
+[2026-11-30T11:14:31.980Z] ✔ toCents converts shillings to integer cents (4.972144ms)
+[2026-11-30T11:14:31.981Z] ✔ toCents rejects non-numeric input (0.777235ms)
+[2026-11-30T11:14:31.981Z] ✔ validateAmount enforces minimum and maximum (0.491694ms)
+[2026-11-30T11:14:31.981Z] ✔ calculateFee applies the correct tier at each boundary (0.199522ms)
+[2026-11-30T11:14:31.981Z] ✔ quote returns amount, fee and total in cents (1.002479ms)
+[2026-11-30T11:14:31.981Z] ✔ formatKes renders human-readable shillings (63.598391ms)
+[2026-11-30T11:14:31.981Z] ✔ GET /health reports the running version, commit and environment (109.443429ms)
+[2026-11-30T11:14:31.981Z] ✔ GET /ready is 200 when all required configuration is present (8.92386ms)
+[2026-11-30T11:14:31.981Z] ✔ GET /ready is 503 and names the missing keys when configuration is incomplete (4.891509ms)
+[2026-11-30T11:14:31.981Z] ✔ GET /quote reads the amount from the query string (5.143448ms)
+[2026-11-30T11:14:31.981Z] ✔ GET /quote rejects a missing or out-of-range amount with 400 (7.544461ms)
+[2026-11-30T11:14:31.981Z] ✔ POST /payments writes one receipt event and masks the phone in the response (10.546646ms)
+[2026-11-30T11:14:31.981Z] ✔ POST /payments still accepts the payment when the receipt store is down (10.966691ms)
+[2026-11-30T11:14:31.981Z] ✔ POST /payments rejects bad input without writing a receipt (12.890499ms)
+[2026-11-30T11:14:31.981Z] ✔ GET /payments/:id/receipt is 404 pending until the notifier record exists (7.480774ms)
+[2026-11-30T11:14:31.981Z] ✔ GET /metrics exposes request counters with a bounded route label (9.496302ms)
+[2026-11-30T11:14:32.203Z]   SUCCESS
+[2026-11-30T11:14:32.203Z] 
+[Pipeline] }
+[2026-11-30T11:14:32.227Z] $ docker stop --time=1 a1011757c589ca03606bcb110fcd5eeed6a72b33e2df359eca42742368fc207f
+[2026-11-30T11:14:32.231Z] ✔ request logs are JSON, carry a request id and never the full phone number (5.010433ms)
+[2026-11-30T11:14:32.231Z] ✔ unsupported methods on a known route return 405 (3.556548ms)
+[2026-11-30T11:14:32.231Z] ✔ maskPhone keeps the prefix and last three digits only (0.285914ms)
+[2026-11-30T11:14:32.231Z] ✔ loadConfig lists every missing required key (0.223174ms)
+[2026-11-30T11:14:32.231Z] ℹ tests 20
+[2026-11-30T11:14:32.231Z] ℹ suites 0
+[2026-11-30T11:14:32.231Z] ℹ pass 20
+[2026-11-30T11:14:32.231Z] ℹ fail 0
+[2026-11-30T11:14:32.231Z] ℹ cancelled 0
+[2026-11-30T11:14:32.231Z] ℹ skipped 0
+[2026-11-30T11:14:32.231Z] ℹ todo 0
+[2026-11-30T11:14:32.231Z] ℹ duration_ms 316.677584
+[2026-11-30T11:14:33.093Z] found 0 vulnerabilities
+[2026-11-30T11:14:33.361Z] $ docker rm -f --volumes a1011757c589ca03606bcb110fcd5eeed6a72b33e2df359eca42742368fc207f
+[Pipeline] // withDockerContainer
+[Pipeline] }
+[Pipeline] }
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] // dir
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] dir
+[2026-11-30T11:14:33.622Z] Running in /var/jenkins_home/workspace/kijanikiosk-payments/serverless/receipt-chain
+[Pipeline] {
+[Pipeline] }
+[2026-11-30T11:14:33.644Z] $ docker stop --time=1 5974837420a32f5096a7aabb0f174238de882e73082737d62736d4936524a9d6
+[2026-11-30T11:14:34.786Z] $ docker rm -f --volumes 5974837420a32f5096a7aabb0f174238de882e73082737d62736d4936524a9d6
+[Pipeline] sh
+[Pipeline] // withDockerContainer
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[2026-11-30T11:14:35.125Z] + node --test test/handlers.test.js test/receipt.test.js
+[2026-11-30T11:14:35.125Z] TAP version 13
+[2026-11-30T11:14:35.125Z] # Subtest: validator copies a valid receipt to the validated bucket
+[2026-11-30T11:14:35.125Z] ok 1 - validator copies a valid receipt to the validated bucket
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 2.033514
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: validator sends an invalid receipt to the rejected bucket with reasons
+[2026-11-30T11:14:35.125Z] ok 2 - validator sends an invalid receipt to the rejected bucket with reasons
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 1.174341
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: validator rejects an object that is not JSON instead of crashing
+[2026-11-30T11:14:35.125Z] ok 3 - validator rejects an object that is not JSON instead of crashing
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 0.428986
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: the three handlers chained end to end produce a masked notification
+[2026-11-30T11:14:35.125Z] ok 4 - the three handlers chained end to end produce a masked notification
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 17.659743
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: processing the same event twice overwrites the same keys
+[2026-11-30T11:14:35.125Z] ok 5 - processing the same event twice overwrites the same keys
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 1.090759
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: a well-formed receipt for this stage has no validation errors
+[2026-11-30T11:14:35.125Z] ok 6 - a well-formed receipt for this stage has no validation errors
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 1.541153
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: a receipt from another environment is rejected
+[2026-11-30T11:14:35.125Z] ok 7 - a receipt from another environment is rejected
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 0.305365
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: a total that does not add up is rejected
+[2026-11-30T11:14:35.125Z] ok 8 - a total that does not add up is rejected
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 0.261826
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: malformed fields are each reported
+[2026-11-30T11:14:35.125Z] ok 9 - malformed fields are each reported
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 0.214803
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: amounts outside the single-transaction limits are rejected
+[2026-11-30T11:14:35.125Z] ok 10 - amounts outside the single-transaction limits are rejected
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 0.238893
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: formatReceipt renders shilling amounts and a short reference
+[2026-11-30T11:14:35.125Z] ok 11 - formatReceipt renders shilling amounts and a short reference
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 18.047324
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: buildNotification masks the phone and marks the send as simulated
+[2026-11-30T11:14:35.125Z] ok 12 - buildNotification masks the phone and marks the send as simulated
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 0.52762
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] # Subtest: a receipt without a phone number is recorded as skipped, not failed
+[2026-11-30T11:14:35.125Z] ok 13 - a receipt without a phone number is recorded as skipped, not failed
+[2026-11-30T11:14:35.125Z]   ---
+[2026-11-30T11:14:35.125Z]   duration_ms: 0.143384
+[2026-11-30T11:14:35.125Z]   ...
+[2026-11-30T11:14:35.125Z] 1..13
+[2026-11-30T11:14:35.125Z] # tests 13
+[2026-11-30T11:14:35.125Z] # suites 0
+[2026-11-30T11:14:35.125Z] # pass 13
+[2026-11-30T11:14:35.125Z] # fail 0
+[2026-11-30T11:14:35.125Z] # cancelled 0
+[2026-11-30T11:14:35.125Z] # skipped 0
+[2026-11-30T11:14:35.125Z] # todo 0
+[2026-11-30T11:14:35.125Z] # duration_ms 90.214875
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[2026-11-30T11:14:35.205Z] $ docker stop --time=1 dd0626ca7b6b9e712893a111a3a3559ae86efc87bab2f6ba4dec4c6e3ea29d09
+[2026-11-30T11:14:36.337Z] $ docker rm -f --volumes dd0626ca7b6b9e712893a111a3a3559ae86efc87bab2f6ba4dec4c6e3ea29d09
+[Pipeline] // withDockerContainer
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // parallel
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Image)
+[Pipeline] sh
+[2026-11-30T11:14:36.943Z] + docker build --build-arg APP_VERSION=1.1.0-9894ae8 --build-arg GIT_COMMIT=9894ae8 --build-arg BUILD_NUMBER=14 -t localhost:5000/kk-payments:1.1.0-9894ae8 services/kk-payments
+[2026-11-30T11:14:36.944Z] DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+[2026-11-30T11:14:36.944Z]             Install the buildx component to build images with BuildKit:
+[2026-11-30T11:14:36.944Z]             https://docs.docker.com/go/buildx/
+[2026-11-30T11:14:36.944Z] 
+[2026-11-30T11:14:36.944Z] Sending build context to Docker daemon  90.62kB[2026-11-30T11:14:36.944Z] 
+[2026-11-30T11:14:36.944Z] Step 1/25 : FROM node:22.11.0-alpine3.20 AS build
+[2026-11-30T11:14:36.944Z]  ---> b64ced2e7cd0
+[2026-11-30T11:14:36.944Z] Step 2/25 : WORKDIR /app
+[2026-11-30T11:14:36.944Z]  ---> Using cache
+[2026-11-30T11:14:36.944Z]  ---> 0520863efe85
+[2026-11-30T11:14:36.944Z] Step 3/25 : COPY package*.json ./
+[2026-11-30T11:14:36.944Z]  ---> Using cache
+[2026-11-30T11:14:36.944Z]  ---> 4e157adb27f9
+[2026-11-30T11:14:36.944Z] Step 4/25 : RUN npm ci --no-audit --no-fund
+[2026-11-30T11:14:36.944Z]  ---> Using cache
+[2026-11-30T11:14:36.944Z]  ---> d909d742d24b
+[2026-11-30T11:14:36.944Z] Step 5/25 : COPY src ./src
+[2026-11-30T11:14:36.944Z]  ---> Using cache
+[2026-11-30T11:14:36.944Z]  ---> bedefb021102
+[2026-11-30T11:14:36.944Z] Step 6/25 : COPY scripts ./scripts
+[2026-11-30T11:14:36.944Z]  ---> Using cache
+[2026-11-30T11:14:36.944Z]  ---> 5ee4083679f5
+[2026-11-30T11:14:36.944Z] Step 7/25 : ARG APP_VERSION=""
+[2026-11-30T11:14:36.945Z]  ---> Using cache
+[2026-11-30T11:14:36.945Z]  ---> bf910f93726e
+[2026-11-30T11:14:36.945Z] Step 8/25 : ARG GIT_COMMIT="local"
+[2026-11-30T11:14:36.945Z]  ---> Using cache
+[2026-11-30T11:14:36.945Z]  ---> 70388926b404
+[2026-11-30T11:14:36.945Z] Step 9/25 : ARG BUILD_NUMBER="local"
+[2026-11-30T11:14:36.945Z]  ---> Using cache
+[2026-11-30T11:14:36.945Z]  ---> 1d8a1ec6df9f
+[2026-11-30T11:14:36.945Z] Step 10/25 : RUN APP_VERSION="$APP_VERSION" GIT_COMMIT="$GIT_COMMIT" BUILD_NUMBER="$BUILD_NUMBER" npm run build
+[2026-11-30T11:14:36.945Z]  ---> Running in f972c5d94a9f
+[2026-11-30T11:14:37.195Z] 
+[2026-11-30T11:14:37.195Z] > kijanikiosk-payments@1.1.0 build
+[2026-11-30T11:14:37.195Z] > node scripts/build.js
+[2026-11-30T11:14:37.195Z] 
+[2026-11-30T11:14:37.195Z] Built kijanikiosk-payments@1.1.0-9894ae8 -> dist/ (7 files)
+[2026-11-30T11:14:39.057Z]  ---> Removed intermediate container f972c5d94a9f
+[2026-11-30T11:14:39.057Z]  ---> 3c470d315c45
+[2026-11-30T11:14:39.057Z] Step 11/25 : FROM node:22.11.0-alpine3.20 AS deps
+[2026-11-30T11:14:39.057Z]  ---> b64ced2e7cd0
+[2026-11-30T11:14:39.057Z] Step 12/25 : WORKDIR /app
+[2026-11-30T11:14:39.057Z]  ---> Using cache
+[2026-11-30T11:14:39.057Z]  ---> 0520863efe85
+[2026-11-30T11:14:39.057Z] Step 13/25 : COPY package*.json ./
+[2026-11-30T11:14:39.057Z]  ---> Using cache
+[2026-11-30T11:14:39.057Z]  ---> 4e157adb27f9
+[2026-11-30T11:14:39.057Z] Step 14/25 : RUN npm ci --omit=dev --no-audit --no-fund
+[2026-11-30T11:14:39.057Z]  ---> Using cache
+[2026-11-30T11:14:39.057Z]  ---> 1da797acb28f
+[2026-11-30T11:14:39.057Z] Step 15/25 : FROM alpine:3.24 AS production
+[2026-11-30T11:14:39.057Z]  ---> be2656061b53
+[2026-11-30T11:14:39.057Z] Step 16/25 : RUN apk add --no-cache nodejs     && addgroup -S -g 10001 kijani     && adduser -S -u 10001 -G kijani kijani
+[2026-11-30T11:14:39.057Z]  ---> Using cache
+[2026-11-30T11:14:39.057Z]  ---> 5b266a38d35c
+[2026-11-30T11:14:39.057Z] Step 17/25 : WORKDIR /app
+[2026-11-30T11:14:39.057Z]  ---> Using cache
+[2026-11-30T11:14:39.057Z]  ---> a6a6be5e8c5d
+[2026-11-30T11:14:39.057Z] Step 18/25 : COPY --from=deps  --chown=kijani:kijani /app/node_modules ./node_modules
+[2026-11-30T11:14:39.057Z]  ---> Using cache
+[2026-11-30T11:14:39.057Z]  ---> a243f91ae132
+[2026-11-30T11:14:39.057Z] Step 19/25 : COPY --from=build --chown=kijani:kijani /app/dist ./dist
+[2026-11-30T11:14:39.607Z]  ---> 50f39f82fcdd
+[2026-11-30T11:14:39.607Z] Step 20/25 : COPY --from=build --chown=kijani:kijani /app/package.json ./package.json
+[2026-11-30T11:14:39.858Z]  ---> a8676a5e47ea
+[2026-11-30T11:14:39.858Z] Step 21/25 : ENV NODE_ENV=production
+[2026-11-30T11:14:39.858Z]  ---> Running in 6b7f85761810
+[2026-11-30T11:14:40.408Z]  ---> Removed intermediate container 6b7f85761810
+[2026-11-30T11:14:40.408Z]  ---> 22fe036c2819
+[2026-11-30T11:14:40.408Z] Step 22/25 : USER 10001
+[2026-11-30T11:14:40.408Z]  ---> Running in 5712cfa94a37
+[2026-11-30T11:14:40.659Z]  ---> Removed intermediate container 5712cfa94a37
+[2026-11-30T11:14:40.659Z]  ---> 4ea91e1c8a0b
+[2026-11-30T11:14:40.659Z] Step 23/25 : EXPOSE 3001
+[2026-11-30T11:14:40.659Z]  ---> Running in 5320e2c3e70b
+[2026-11-30T11:14:40.909Z]  ---> Removed intermediate container 5320e2c3e70b
+[2026-11-30T11:14:40.909Z]  ---> 119a51d14ab3
+[2026-11-30T11:14:40.909Z] Step 24/25 : HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=3   CMD node -e "fetch('http://127.0.0.1:3001/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+[2026-11-30T11:14:40.909Z]  ---> Running in 004c2fd1f782
+[2026-11-30T11:14:41.460Z]  ---> Removed intermediate container 004c2fd1f782
+[2026-11-30T11:14:41.460Z]  ---> e07483a07b88
+[2026-11-30T11:14:41.460Z] Step 25/25 : CMD ["node", "dist/server.js"]
+[2026-11-30T11:14:41.460Z]  ---> Running in 90fd47fb2384
+[2026-11-30T11:14:41.710Z]  ---> Removed intermediate container 90fd47fb2384
+[2026-11-30T11:14:41.710Z]  ---> e8a2cb130f92
+[2026-11-30T11:14:41.710Z] Successfully built e8a2cb130f92
+[2026-11-30T11:14:41.710Z] Successfully tagged localhost:5000/kk-payments:1.1.0-9894ae8
+[2026-11-30T11:14:41.710Z] + docker push localhost:5000/kk-payments:1.1.0-9894ae8
+[2026-11-30T11:14:41.710Z] The push refers to repository [localhost:5000/kk-payments]
+[2026-11-30T11:14:41.961Z] 6646c00c21f2: Waiting
+[2026-11-30T11:14:41.961Z] a9ddd64ee7b5: Waiting
+[2026-11-30T11:14:41.961Z] 0198443f365e: Layer already exists
+[2026-11-30T11:14:41.961Z] 9f41b167fd4a: Layer already exists
+[2026-11-30T11:14:41.961Z] 150352ef514c: Layer already exists
+[2026-11-30T11:14:41.961Z] 7b229517ed22: Layer already exists
+[2026-11-30T11:14:41.961Z] 6646c00c21f2: Pushed
+[2026-11-30T11:14:41.961Z] a9ddd64ee7b5: Pushed
+[2026-11-30T11:14:41.961Z] 1.1.0-9894ae8: digest: sha256:e8a2cb130f92ad3f294eadf79b8665c4147a3c5ad2fd9207a3718aacb50c6317 size: 1628
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
+[2026-11-30T11:14:42.264Z] + docker inspect --format {{range .RepoDigests}}{{println .}}{{end}} localhost:5000/kk-payments:1.1.0-9894ae8
+[2026-11-30T11:14:42.264Z] + grep ^localhost:5000/kk-payments@
+[2026-11-30T11:14:42.264Z] + head -n1
+[2026-11-30T11:14:42.264Z] + cut -d@ -f2
+[Pipeline] echo
+[2026-11-30T11:14:42.326Z] Image: 192.168.49.1:5000/kk-payments@sha256:e8a2cb130f92ad3f294eadf79b8665c4147a3c5ad2fd9207a3718aacb50c6317
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+Post stage
+[Pipeline] junit
+[2026-11-30T11:14:42.494Z] Recording test results
+[2026-11-30T11:14:42.517Z] [Checks API] No suitable checks publisher found.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Staging)
+[Pipeline] timeout
+[2026-11-30T11:14:42.840Z] Timeout set to expire in 10 min
+[Pipeline] {
+[Pipeline] node
+[2026-11-30T11:14:42.903Z] Running on Jenkins in /var/jenkins_home/workspace/kijanikiosk-payments
+[Pipeline] {
+[Pipeline] checkout
+[2026-11-30T11:14:42.975Z] The recommended git tool is: NONE
+[2026-11-30T11:14:42.975Z] No credentials specified
+[2026-11-30T11:14:42.976Z]  > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/kijanikiosk-payments/.git # timeout=10
+[2026-11-30T11:14:42.980Z] Fetching changes from the remote Git repository
+[2026-11-30T11:14:42.981Z]  > git config remote.origin.url file:///repo # timeout=10
+[2026-11-30T11:14:42.984Z] Fetching upstream changes from file:///repo
+[2026-11-30T11:14:42.984Z]  > git --version # timeout=10
+[2026-11-30T11:14:42.986Z]  > git --version # 'git version 2.47.3'
+[2026-11-30T11:14:42.986Z]  > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-11-30T11:14:42.998Z]  > git rev-parse refs/remotes/origin/feature/capstone-staging-pipeline^{commit} # timeout=10
+[2026-11-30T11:14:43.000Z] Checking out Revision 9894ae8993097e5a0ae5f1acede01cbdd89c3b61 (refs/remotes/origin/feature/capstone-staging-pipeline)
+[2026-11-30T11:14:43.001Z]  > git config core.sparsecheckout # timeout=10
+[2026-11-30T11:14:43.003Z]  > git checkout -f 9894ae8993097e5a0ae5f1acede01cbdd89c3b61 # timeout=10
+[2026-11-30T11:14:43.010Z] Commit message: "fix(deploy): print the pod's error lines when a rollout fails, and fail staging faster"
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Deploy to Staging)
+[Pipeline] withCredentials
+[2026-11-30T11:14:43.149Z] Masking supported pattern matches of $KUBECONFIG
+[Pipeline] {
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
+[2026-11-30T11:14:43.501Z] + kubectl -n kijani-staging get deploy kk-payments -o jsonpath={.spec.template.spec.containers[0].image}
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] sh
+[2026-11-30T11:14:43.871Z] + FAULT_ARGS=
+[2026-11-30T11:14:43.871Z] + [ failing-smoke-test = unready-config ]
+[2026-11-30T11:14:43.871Z] + ROLLOUT_TIMEOUT=60s scripts/deploy.sh staging 192.168.49.1:5000/kk-payments@sha256:e8a2cb130f92ad3f294eadf79b8665c4147a3c5ad2fd9207a3718aacb50c6317 --reason build #14, 1.1.0-9894ae8, automatic staging deploy
+[2026-11-30T11:14:43.871Z] [deploy:staging] image    : 192.168.49.1:5000/kk-payments@sha256:e8a2cb130f92ad3f294eadf79b8665c4147a3c5ad2fd9207a3718aacb50c6317
+[2026-11-30T11:14:43.871Z] [deploy:staging] previous : 192.168.49.1:5000/kk-payments@sha256:2ccebd2de28ba46fb67bfefbd5147f63273bd79a8a93a0568b945b07c3fb8039
+[2026-11-30T11:14:43.871Z] [deploy:staging] reason   : build #14, 1.1.0-9894ae8, automatic staging deploy
+[2026-11-30T11:14:43.871Z] service/kk-payments-service unchanged
+[2026-11-30T11:14:44.121Z] deployment.apps/kk-payments configured
+[2026-11-30T11:14:44.121Z] Waiting for deployment "kk-payments" rollout to finish: 1 old replicas are pending termination...
+[2026-11-30T11:14:47.350Z] Waiting for deployment "kk-payments" rollout to finish: 1 old replicas are pending termination...
+[2026-11-30T11:14:47.350Z] deployment "kk-payments" successfully rolled out
+[2026-11-30T11:14:47.350Z] [deploy:staging] rollout complete
+[2026-11-30T11:14:47.350Z] NAME                           READY   STATUS        RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+[2026-11-30T11:14:47.350Z] kk-payments-6f4ffd8f5f-c6sn4   1/1     Running       0          3s    10.244.0.38   minikube   <none>           <none>
+[2026-11-30T11:14:47.350Z] kk-payments-7bbbf9d55c-wgqxz   1/1     Terminating   0          3m    10.244.0.37   minikube   <none>           <none>
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Smoke Test Staging)
+[Pipeline] sh
+[2026-11-30T11:14:47.805Z] + EXPECTED=1.1.0-9894ae8
+[2026-11-30T11:14:47.805Z] + [ failing-smoke-test = failing-smoke-test ]
+[2026-11-30T11:14:47.805Z] + echo FAULT INJECTION ACTIVE: the smoke test will expect a version that is not deployed
+[2026-11-30T11:14:47.805Z] FAULT INJECTION ACTIVE: the smoke test will expect a version that is not deployed
+[2026-11-30T11:14:47.805Z] + EXPECTED=0.0.0-fault
+[2026-11-30T11:14:47.805Z] + scripts/smoke-test.sh http://192.168.49.2:30081 staging 0.0.0-fault
+[2026-11-30T11:14:47.805Z] Smoke test: staging at http://192.168.49.2:30081
+[2026-11-30T11:14:47.805Z]   FAIL  running version is '1.1.0-9894ae8', expected '0.0.0-fault'
+Post stage
+[Pipeline] withCredentials
+[2026-11-30T11:14:47.870Z] Masking supported pattern matches of $KUBECONFIG
+[Pipeline] {
+[Pipeline] sh
+[2026-11-30T11:14:48.173Z] + [ -n 192.168.49.1:5000/kk-payments@sha256:2ccebd2de28ba46fb67bfefbd5147f63273bd79a8a93a0568b945b07c3fb8039 ]
+[2026-11-30T11:14:48.173Z] + echo Smoke test failed: returning staging to 192.168.49.1:5000/kk-payments@sha256:2ccebd2de28ba46fb67bfefbd5147f63273bd79a8a93a0568b945b07c3fb8039
+[2026-11-30T11:14:48.173Z] Smoke test failed: returning staging to 192.168.49.1:5000/kk-payments@sha256:2ccebd2de28ba46fb67bfefbd5147f63273bd79a8a93a0568b945b07c3fb8039
+[2026-11-30T11:14:48.173Z] + scripts/deploy.sh staging 192.168.49.1:5000/kk-payments@sha256:2ccebd2de28ba46fb67bfefbd5147f63273bd79a8a93a0568b945b07c3fb8039 --reason automatic rollback, smoke test failed for build #14 (1.1.0-9894ae8)
+[2026-11-30T11:14:48.173Z] [deploy:staging] image    : 192.168.49.1:5000/kk-payments@sha256:2ccebd2de28ba46fb67bfefbd5147f63273bd79a8a93a0568b945b07c3fb8039
+[2026-11-30T11:14:48.173Z] [deploy:staging] previous : 192.168.49.1:5000/kk-payments@sha256:e8a2cb130f92ad3f294eadf79b8665c4147a3c5ad2fd9207a3718aacb50c6317
+[2026-11-30T11:14:48.173Z] [deploy:staging] reason   : automatic rollback, smoke test failed for build #14 (1.1.0-9894ae8)
+[2026-11-30T11:14:48.173Z] service/kk-payments-service unchanged
+[2026-11-30T11:14:48.173Z] deployment.apps/kk-payments configured
+[2026-11-30T11:14:48.423Z] Waiting for deployment "kk-payments" rollout to finish: 1 old replicas are pending termination...
+[2026-11-30T11:14:50.906Z] Waiting for deployment "kk-payments" rollout to finish: 1 old replicas are pending termination...
+[2026-11-30T11:14:50.906Z] deployment "kk-payments" successfully rolled out
+[2026-11-30T11:14:50.906Z] [deploy:staging] rollout complete
+[2026-11-30T11:14:50.906Z] NAME                           READY   STATUS        RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+[2026-11-30T11:14:50.906Z] kk-payments-6f4ffd8f5f-c6sn4   1/1     Terminating   0          7s     10.244.0.38   minikube   <none>           <none>
+[2026-11-30T11:14:50.906Z] kk-payments-7bbbf9d55c-v44w2   1/1     Running       0          2s     10.244.0.39   minikube   <none>           <none>
+[2026-11-30T11:14:50.906Z] kk-payments-7bbbf9d55c-wgqxz   1/1     Terminating   0          3m4s   10.244.0.37   minikube   <none>           <none>
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Approve Production)
+Stage "Approve Production" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Production)
+Stage "Production" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] stage
+[Pipeline] { (Deploy to Production)
+Stage "Production" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Verify Production)
+Stage "Production" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] echo
+[2026-11-30T11:14:51.994Z] STATUS CHANGE: kijanikiosk-payments went from ABORTED to FAILURE at #14
+[Pipeline] echo
+[2026-11-30T11:14:52.030Z] FAILURE NOTIFICATION: kijanikiosk-payments #14 failed.
+[2026-11-30T11:14:52.030Z]   Commit  : 9894ae8993097e5a0ae5f1acede01cbdd89c3b61
+[2026-11-30T11:14:52.030Z]   Version : 1.1.0-9894ae8 was NOT released to production
+[2026-11-30T11:14:52.030Z]   Details : http://localhost:8080/job/kijanikiosk-payments/14/console
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] End of Pipeline
+ERROR: script returned exit code 1
+Finished: FAILURE
